@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { Space } from '../types'
 import { totalSpent } from '../lib/balances'
@@ -54,7 +54,7 @@ export function HomeDashboard({
             {greeting}
           </h1>
         </header>
-        <CardShell className="border-dashed bg-paper/80 p-10 text-center">
+        <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center shadow-sm">
           <p className="text-base text-ink-soft">
             Crea un espacio para el hogar, un viaje o una salida. Tu resumen de
             deudas y la actividad reciente aparecerán aquí.
@@ -68,7 +68,7 @@ export function HomeDashboard({
               Crear primer espacio
             </button>
           ) : null}
-        </CardShell>
+        </div>
       </section>
     )
   }
@@ -86,33 +86,33 @@ export function HomeDashboard({
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <CardShell className="border-coral/25 bg-gradient-to-br from-coral/[0.08] to-orange/[0.06] p-6 sm:p-7">
-          <p className="text-xs font-bold uppercase tracking-widest text-coral-deep/90">
+        <div className="rounded-xl bg-white p-4 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-widest text-coral-deep">
             Total que debes
           </p>
-          <p className="mt-3 font-display text-4xl font-bold tabular-nums tracking-tight text-coral-deep sm:text-[2.65rem]">
+          <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-coral sm:text-4xl">
             {formatMoney(totals.youOwe)}
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-3 text-sm leading-relaxed text-gray-600">
             {totals.youOwe > 0
               ? `En ${totals.spacesWithBalance} espacio${totals.spacesWithBalance === 1 ? '' : 's'} este mes, después de lo que ya pagaste.`
               : 'No tienes deudas pendientes en tus espacios este mes.'}
           </p>
-        </CardShell>
+        </div>
 
-        <CardShell className="border-teal/25 bg-gradient-to-br from-teal/[0.1] to-green/[0.06] p-6 sm:p-7">
+        <div className="rounded-xl bg-white p-4 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-widest text-teal">
             Total que te deben
           </p>
-          <p className="mt-3 font-display text-4xl font-bold tabular-nums tracking-tight text-teal sm:text-[2.65rem]">
+          <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-teal sm:text-4xl">
             {formatMoney(totals.owedToYou)}
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-3 text-sm leading-relaxed text-gray-600">
             {totals.owedToYou > 0
               ? 'Te corresponde recuperar este monto según los gastos compartidos del mes.'
               : 'Nadie te debe en el mes actual, o aún no hay gastos repartidos.'}
           </p>
-        </CardShell>
+        </div>
       </div>
 
       <section className="space-y-5">
@@ -179,21 +179,5 @@ export function HomeDashboard({
         </ul>
       </section>
     </section>
-  )
-}
-
-function CardShell({
-  className = '',
-  children,
-}: {
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div
-      className={`rounded-brand border bg-surface-solid shadow-sm ${className}`}
-    >
-      {children}
-    </div>
   )
 }

@@ -27,7 +27,7 @@ export function AppSidebar({
 }: Props) {
   return (
     <aside
-      className="hidden min-h-0 w-[15.5rem] shrink-0 flex-col rounded-brand border border-line bg-surface-solid/90 p-3 shadow-brand min-[861px]:flex"
+      className="hidden w-64 shrink-0 flex-col border-r border-gray-200 bg-white p-4 shadow-sm md:flex md:min-h-screen md:sticky md:top-0"
       aria-label="Navegación y espacios"
     >
       <NavFab variant="sidebar" onClick={onAddExpense} />

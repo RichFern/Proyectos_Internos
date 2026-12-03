@@ -61,15 +61,20 @@ captureJoinFromWindow(
   window.location.pathname,
 )
 
-/** Contenedor raíz migrado a Tailwind (shell móvil premium, fase 1). */
-const PAGE_CANVAS_CLASS =
-  'flex min-h-dvh min-h-[100dvh] flex-col bg-paper font-body text-ink antialiased [text-size-adjust:100%] bg-[radial-gradient(1100px_640px_at_0%_-8%,rgba(0,128,128,0.18),transparent_55%),radial-gradient(900px_560px_at_100%_0%,rgba(255,127,80,0.16),transparent_48%),radial-gradient(700px_480px_at_70%_100%,rgba(255,165,0,0.1),transparent_50%),linear-gradient(165deg,#eef6f6_0%,#f7f9f8_45%,#f3f1ec_100%)]'
+/** Shell global: pantalla completa, sidebar desktop + dock móvil. */
+const ROOT_APP_CLASS =
+  'flex min-h-screen flex-col bg-gray-50 font-body text-ink antialiased md:flex-row'
 
-const APP_SHELL_CLASS =
-  'relative mx-auto flex w-full min-h-0 max-w-[70rem] flex-1 flex-col overflow-x-clip px-4 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] min-[861px]:pb-5'
+const MAIN_COLUMN_CLASS = 'flex min-h-0 min-w-0 flex-1 flex-col'
+
+const MAIN_INNER_CLASS =
+  'mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col px-4 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-6'
+
+const APP_LOADING_SHELL_CLASS =
+  'flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4'
 
 const APP_LOADING_TEXT_CLASS =
-  'py-16 text-center text-sm font-medium tracking-tight text-muted'
+  'text-center text-sm font-medium tracking-tight text-gray-500'
 
 export default function App() {
   const auth = useAuth()
@@ -106,12 +111,12 @@ export default function App() {
   const [mobileSpaceDetail, setMobileSpaceDetail] = useState(false)
   const [isDesktopLayout, setIsDesktopLayout] = useState(() =>
     typeof window !== 'undefined'
-      ? window.matchMedia('(min-width: 861px)').matches
+      ? window.matchMedia('(min-width: 768px)').matches
       : true,
   )
 
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 861px)')
+    const media = window.matchMedia('(min-width: 768px)')
     const update = () => setIsDesktopLayout(media.matches)
     update()
     media.addEventListener('change', update)
@@ -262,10 +267,8 @@ export default function App() {
 
   if (auth.cloudEnabled && auth.status === 'loading') {
     return (
-      <div className={PAGE_CANVAS_CLASS}>
-        <div className={APP_SHELL_CLASS}>
-          <p className={APP_LOADING_TEXT_CLASS}>Cargando tu cuenta…</p>
-        </div>
+      <div className={APP_LOADING_SHELL_CLASS}>
+        <p className={APP_LOADING_TEXT_CLASS}>Cargando tu cuenta…</p>
       </div>
     )
   }
@@ -279,10 +282,8 @@ export default function App() {
 
   if (auth.cloudEnabled && tenant.loading) {
     return (
-      <div className={PAGE_CANVAS_CLASS}>
-        <div className={APP_SHELL_CLASS}>
-          <p className={APP_LOADING_TEXT_CLASS}>Preparando tu hogar…</p>
-        </div>
+      <div className={APP_LOADING_SHELL_CLASS}>
+        <p className={APP_LOADING_TEXT_CLASS}>Preparando tu hogar…</p>
       </div>
     )
   }
@@ -336,10 +337,8 @@ export default function App() {
 
   if (!store.ready) {
     return (
-      <div className={PAGE_CANVAS_CLASS}>
-        <div className={APP_SHELL_CLASS}>
-          <p className={APP_LOADING_TEXT_CLASS}>Cargando {BRAND.name}…</p>
-        </div>
+      <div className={APP_LOADING_SHELL_CLASS}>
+        <p className={APP_LOADING_TEXT_CLASS}>Cargando {BRAND.name}…</p>
       </div>
     )
   }
@@ -382,7 +381,7 @@ export default function App() {
   }
 
   const handleGlobalAddExpense = () => {
-  const leafSpaces = expenseSpacesList
+    const leafSpaces = expenseSpacesList
     if (leafSpaces.length === 0) {
       if (
         confirm(
@@ -473,20 +472,43 @@ export default function App() {
   )
 
   return (
-    <div className={PAGE_CANVAS_CLASS}>
-      <div className={APP_SHELL_CLASS}>
+    <div className={ROOT_APP_CLASS}>
+      <AppSidebar
+        active={mainView}
+        onSelect={navigateMain}
+        onAddExpense={handleGlobalAddExpense}
+        children={mainView === 'espacios' ? espaciosSpacesSidebar : null}
+        footer={
+          mainView === 'espacios' ? (
+            <button
+              type="button"
+              className="w-full rounded-lg border border-teal/30 bg-teal/5 py-2 text-xs font-semibold text-teal"
+              onClick={() => openSpaceForm()}
+            >
+              + Nueva carpeta / espacio
+            </button>
+          ) : null
+        }
+      />
+
+      <div className={MAIN_COLUMN_CLASS}>
+      <div className={MAIN_INNER_CLASS}>
       <OfflineBanner />
       {previewTier ? (
-        <div className="plan-preview-banner plan-preview-banner-top">
-          <span>
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-ink">
+          <span className="flex-1">
             Plan de prueba: <strong>{limitsFor(planTier).label}</strong>
           </span>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={openPlans}>
+          <button
+            type="button"
+            className="rounded-lg px-2 py-1 text-xs font-semibold text-teal hover:bg-teal/10"
+            onClick={openPlans}
+          >
             Cambiar
           </button>
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="rounded-lg px-2 py-1 text-xs font-semibold text-gray-600 hover:bg-gray-100"
             onClick={() => setPreviewTier(null)}
           >
             Quitar
@@ -494,7 +516,7 @@ export default function App() {
         </div>
       ) : null}
       <OnboardingTour ready={store.ready} />
-      <header className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <BrandLogo size="md" showWordmark onHomeClick={goHome} />
           <div className="min-w-0">
@@ -518,7 +540,7 @@ export default function App() {
         </div>
         <button
           type="button"
-          className="hidden shrink-0 rounded-brand-sm border border-line px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-teal/30 min-[861px]:inline-flex"
+          className="hidden shrink-0 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-teal/30 md:inline-flex"
           onClick={() => {
             if (
               tenant.activeHousehold &&
@@ -536,30 +558,11 @@ export default function App() {
         </button>
       </header>
 
-      <div className="flex min-h-0 flex-1 gap-4 min-[861px]:gap-5">
-        <AppSidebar
-          active={mainView}
-          onSelect={navigateMain}
-          onAddExpense={handleGlobalAddExpense}
-          children={mainView === 'espacios' ? espaciosSpacesSidebar : null}
-          footer={
-            mainView === 'espacios' ? (
-              <button
-                type="button"
-                className="w-full rounded-brand-sm border border-teal/30 bg-teal/5 py-2 text-xs font-semibold text-teal"
-                onClick={() => openSpaceForm()}
-              >
-                + Nueva carpeta / espacio
-              </button>
-            ) : null
-          }
-        />
-
         <main className="min-h-0 min-w-0 flex-1 pb-2">
           {showMobileSpaceBack ? (
             <button
               type="button"
-              className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal min-[861px]:hidden"
+              className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal md:hidden"
               onClick={() => setMobileSpaceDetail(false)}
             >
               <ArrowLeft size={18} aria-hidden />
@@ -614,7 +617,7 @@ export default function App() {
             }
           />
         ) : mainView === 'espacios' && showMobileSpacePicker ? (
-          <div className="flex flex-col gap-3 min-[861px]:hidden">
+          <div className="flex flex-col gap-3 md:hidden">
             <h1 className="font-display text-xl font-bold text-ink">Espacios</h1>
             {espaciosSpacesSidebar}
             <button
@@ -836,6 +839,8 @@ export default function App() {
         />
       ) : null}
 
+      </div>
+
       <BottomDock
         active={mainView}
         onSelect={navigateMain}
@@ -872,7 +877,6 @@ export default function App() {
           onClose={() => setUpgradeFeature(null)}
         />
       ) : null}
-      </div>
     </div>
   )
 }
