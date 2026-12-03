@@ -21,6 +21,7 @@ import { ProfileOnboardingModal } from './components/ProfileOnboardingModal'
 import { DefaultCurrencyModal } from './components/DefaultCurrencyModal'
 import { HouseholdModal } from './components/HouseholdModal'
 import { HomeDashboard } from './components/HomeDashboard'
+import { QuickExpenseModal } from './components/QuickExpenseModal'
 import { PlanScreen } from './components/PlanScreen'
 import { UpgradeModal, type UpgradeFeature } from './components/UpgradeModal'
 import { OnboardingTour } from './components/OnboardingTour'
@@ -97,7 +98,7 @@ export default function App() {
   const [localSessionOpen, setLocalSessionOpen] = useState(true)
   const [spaceQuery, setSpaceQuery] = useState('')
   const [unlocked, setUnlocked] = useState(() => isUnlocked())
-  const [expenseNudge, setExpenseNudge] = useState(0)
+  const [quickExpenseOpen, setQuickExpenseOpen] = useState(false)
   const [mainView, setMainView] = useState<MainTab>('dashboard')
   const [requestedSpaceTab, setRequestedSpaceTab] = useState<
     'resumen' | 'gastos' | 'personas' | 'saldos' | null
@@ -381,8 +382,8 @@ export default function App() {
   }
 
   const handleGlobalAddExpense = () => {
-    const target = resolveExpenseTargetSpace()
-    if (!target) {
+  const leafSpaces = expenseSpacesList
+    if (leafSpaces.length === 0) {
       if (
         confirm(
           'Primero necesitas un espacio con gastos. ¿Quieres crear uno ahora?',
@@ -392,10 +393,9 @@ export default function App() {
       }
       return
     }
-    store.setActiveSpaceId(target.id)
-    setMainView('espacios')
-    setMobileSpaceDetail(true)
-    setExpenseNudge((value) => value + 1)
+    const preferred = resolveExpenseTargetSpace()
+    if (preferred) store.setActiveSpaceId(preferred.id)
+    setQuickExpenseOpen(true)
   }
 
   const openSpaceSaldos = (spaceId: string) => {
@@ -639,7 +639,6 @@ export default function App() {
         ) : showSpaceDetail && activeSpace ? (
           <SpaceView
             space={activeSpace}
-            expenseNudge={expenseNudge}
             onDeleteSpace={() => store.deleteSpace(activeSpace.id)}
             onAddMember={(input) => store.addMember(activeSpace.id, input)}
             onUpdateMember={(id, input) =>
@@ -842,6 +841,28 @@ export default function App() {
         onSelect={navigateMain}
         onAddExpense={handleGlobalAddExpense}
       />
+
+      {quickExpenseOpen ? (
+        <QuickExpenseModal
+          spaces={visibleSpaces}
+          preferredSpaceId={store.activeSpaceId}
+          planTier={planTier}
+          currentUserUid={myUid}
+          viewerName={
+            tenant.profile?.firstName ??
+            tenant.profile?.displayName ??
+            store.localIdentity?.name ??
+            null
+          }
+          onClose={() => setQuickExpenseOpen(false)}
+          onNeedSpace={() => openSpaceForm()}
+          onSave={(spaceId, draft) => {
+            store.addExpense(spaceId, draft)
+            store.setActiveSpaceId(spaceId)
+            setQuickExpenseOpen(false)
+          }}
+        />
+      ) : null}
 
       {upgradeFeature ? (
         <UpgradeModal
