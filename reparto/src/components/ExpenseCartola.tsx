@@ -17,7 +17,7 @@ interface Props {
 }
 
 const ROW_CLASS =
-  'mb-2 flex flex-row items-center justify-between rounded-xl border border-gray-100 bg-white p-4 shadow-sm'
+  'mb-3 flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm'
 
 export function ExpenseCartola({
   expenses,
@@ -51,11 +51,9 @@ export function ExpenseCartola({
 
         return (
           <div key={expense.id} className={ROW_CLASS}>
-            <div className="min-w-0 flex flex-col pr-3">
-              <span className="truncate text-base font-semibold text-gray-800">
-                {expense.description}
-              </span>
-              <span className="mt-0.5 text-xs text-gray-500">
+            <div className="min-w-0 flex flex-1 flex-col pr-3">
+              <span className="truncate font-bold text-gray-900">{expense.description}</span>
+              <span className="mt-0.5 text-sm text-gray-500">
                 {formatDate(expense.date)} · pagó {memberName(expense.paidById)}
               </span>
             </div>

@@ -18,14 +18,13 @@ const TAGS: { id: ExpenseTag; label: string; icon: LucideIconName }[] = [
   { id: 'personal', label: 'Mío', icon: 'eye-off' },
 ]
 
-const selectCls =
-  'rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-800 outline-none focus:border-teal focus:ring-2 focus:ring-teal/20'
+import { UI_CHIP, UI_CHIP_ACTIVE } from '../lib/uiChips'
+
+const selectCls = `${UI_CHIP} cursor-pointer outline-none focus:border-teal focus:ring-2 focus:ring-teal/20`
 
 const filterChip = (active: boolean) =>
-  `inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-    active
-      ? 'border-teal bg-teal/10 text-teal'
-      : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+  `inline-flex shrink-0 items-center gap-1.5 transition ${
+    active ? UI_CHIP_ACTIVE : UI_CHIP
   }`
 
 interface Props {
@@ -121,11 +120,7 @@ export function ExpenseFilterBar({
         ))}
       </div>
       {active ? (
-        <button
-          type="button"
-          className="rounded-lg px-3 py-1.5 text-sm font-semibold text-teal hover:bg-teal/10"
-          onClick={() => onFilters({})}
-        >
+        <button type="button" className={UI_CHIP} onClick={() => onFilters({})}>
           Limpiar
         </button>
       ) : null}

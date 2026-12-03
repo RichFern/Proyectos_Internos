@@ -92,7 +92,7 @@ const CHIP =
 const BTN_PRI_SM =
   'rounded-lg bg-gradient-to-r from-coral to-orange px-3 py-1.5 text-sm font-semibold text-white shadow-sm'
 const TOOLBAR_CHIP =
-  'rounded-full border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100'
+  'rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50'
 const BTN_SEC_SM =
   'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50'
 const BTN_GHOST_SM =
@@ -688,7 +688,7 @@ export function SpaceView({
       </div>
 
       <nav
-        className="mb-6 flex w-full space-x-2 overflow-x-auto rounded-xl bg-gray-100/80 p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mb-6 flex w-full overflow-x-auto rounded-xl bg-gray-200/50 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label="Secciones"
       >
         {(
@@ -704,8 +704,8 @@ export function SpaceView({
             type="button"
             className={
               tab === id
-                ? 'whitespace-nowrap rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-900 shadow-sm'
-                : 'whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-gray-500'
+                ? 'flex-1 whitespace-nowrap rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-900 shadow-sm sm:flex-none'
+                : 'flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-gray-600 sm:flex-none'
             }
             onClick={() => setTab(id)}
           >

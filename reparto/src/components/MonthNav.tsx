@@ -3,6 +3,7 @@ import type { MonthFilter } from '../lib/months'
 import { monthsByYear } from '../lib/months'
 import { currentMonth, formatMonthName, formatMonthShort, shiftMonth } from '../lib/format'
 import { UiLock } from './AppIcon'
+import { UI_CHIP } from '../lib/uiChips'
 
 interface Props {
   month: MonthFilter
@@ -13,11 +14,9 @@ interface Props {
   onHistoryBlocked?: () => void
 }
 
-const MONTH_BAR =
-  'relative flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-2 shadow-sm'
+const navWrap = 'relative flex flex-wrap items-center gap-2'
 
-const btnGhost =
-  'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg font-semibold text-gray-600 hover:bg-gray-100'
+const btnArrow = `${UI_CHIP} flex h-10 w-10 shrink-0 items-center justify-center rounded-full p-0 text-lg`
 
 export function MonthNav({
   month,
@@ -83,10 +82,10 @@ export function MonthNav({
   }
 
   return (
-    <div className={MONTH_BAR} ref={ref} role="group" aria-label="Elegir mes">
+    <div className={navWrap} ref={ref} role="group" aria-label="Elegir mes">
       <button
         type="button"
-        className={btnGhost}
+        className={btnArrow}
         aria-label="Mes anterior"
         onClick={() => go(-1)}
       >
@@ -95,7 +94,7 @@ export function MonthNav({
 
       <button
         type="button"
-        className="min-w-[7rem] flex-1 rounded-lg px-2 py-1 text-sm font-semibold text-gray-900 sm:flex-none"
+        className={`${UI_CHIP} min-w-[8rem] font-semibold text-gray-900`}
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((value) => !value)}
@@ -107,18 +106,14 @@ export function MonthNav({
       </button>
 
       {month !== now ? (
-        <button
-          type="button"
-          className="rounded-lg px-2 py-1.5 text-xs font-semibold text-teal hover:bg-teal/10"
-          onClick={() => pick(now)}
-        >
+        <button type="button" className={UI_CHIP} onClick={() => pick(now)}>
           Hoy
         </button>
       ) : null}
 
       <button
         type="button"
-        className={btnGhost}
+        className={btnArrow}
         aria-label="Mes siguiente"
         onClick={() => go(1)}
       >
