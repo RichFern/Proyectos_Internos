@@ -20,7 +20,7 @@ import { IdentitySetupModal } from './components/IdentitySetupModal'
 import { ProfileOnboardingModal } from './components/ProfileOnboardingModal'
 import { DefaultCurrencyModal } from './components/DefaultCurrencyModal'
 import { HouseholdModal } from './components/HouseholdModal'
-import { HouseholdDashboard } from './components/HouseholdDashboard'
+import { HomeDashboard } from './components/HomeDashboard'
 import { PlanScreen } from './components/PlanScreen'
 import { UpgradeModal, type UpgradeFeature } from './components/UpgradeModal'
 import { OnboardingTour } from './components/OnboardingTour'
@@ -36,7 +36,6 @@ import { canAccessSpace, identityKeyFrom } from './lib/identity'
 import { starterData } from './lib/storage'
 import { canAddSpace, limitsFor, tierIncludesFeature } from './lib/plans'
 import {
-  aggregateHouseholdMembers,
   expenseSpaces,
   findModuleHubSpace,
   isModuleHubSpace,
@@ -159,11 +158,6 @@ export default function App() {
   )
   const expenseSpacesList = useMemo(() => expenseSpaces(store.spaces), [store.spaces])
   const moduleHub = useMemo(() => findModuleHubSpace(store.spaces), [store.spaces])
-  const householdMembers = useMemo(
-    () => aggregateHouseholdMembers(store.spaces),
-    [store.spaces],
-  )
-
   useEffect(() => {
     if (!store.ready) return
     if (!moduleHub) store.ensureModuleHub()
@@ -573,44 +567,24 @@ export default function App() {
             </button>
           ) : null}
 
-        {mainView === 'dashboard' && tenant.activeHousehold ? (
-          <HouseholdDashboard
-            household={tenant.activeHousehold}
-            spaces={expenseSpacesList}
-            hubSpace={moduleHub}
-            memberCount={householdMembers.length}
-            planTier={planTier}
-            onOpenHousehold={openHousehold}
-            onOpenPlans={openPlans}
+        {mainView === 'dashboard' ? (
+          <HomeDashboard
+            spaces={visibleSpaces}
+            currentUserUid={myUid}
+            viewerName={
+              tenant.profile?.firstName ??
+              tenant.profile?.displayName ??
+              store.localIdentity?.name ??
+              null
+            }
+            householdLabel={tenant.activeHousehold?.name ?? null}
             onOpenSpace={(spaceId) => {
               selectSpace(spaceId)
               navigateMain('espacios')
             }}
-            onOpenSavings={() => openUpgrade('savings')}
-            onOpenWishlist={() => openUpgrade('wishlist')}
+            onOpenSaldos={() => navigateMain('saldos')}
+            onCreateSpace={() => openSpaceForm()}
           />
-        ) : mainView === 'dashboard' ? (
-          <section className="rounded-brand border border-line bg-surface-solid p-5 shadow-sm">
-            <h1 className="font-display text-2xl font-bold text-ink">Inicio</h1>
-            <p className="mt-1 text-sm text-muted">Resumen del hogar y accesos rápidos.</p>
-            {visibleSpaces.length === 0 ? (
-              <button
-                type="button"
-                className="mt-4 rounded-brand-sm bg-teal px-4 py-2 text-sm font-semibold text-white"
-                onClick={() => openSpaceForm()}
-              >
-                Crear primer espacio
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="mt-4 rounded-brand-sm bg-teal px-4 py-2 text-sm font-semibold text-white"
-                onClick={() => navigateMain('espacios')}
-              >
-                Ver espacios
-              </button>
-            )}
-          </section>
         ) : mainView === 'saldos' ? (
           <BalancesOverview
             spaces={visibleSpaces}
