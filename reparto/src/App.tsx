@@ -8,9 +8,11 @@ import { SpaceFormModal, type SpaceFormDefaults } from './components/SpaceFormMo
 import { SpaceFolderView } from './components/SpaceFolderView'
 import { GroupedSpaceList } from './components/GroupedSpaceList'
 import { SpaceView } from './components/SpaceView'
-import { SavingsSection } from './components/SavingsSection'
-import { WishlistSection } from './components/WishlistSection'
-import { InstallButton } from './components/InstallButton'
+import { BalancesOverview } from './components/BalancesOverview'
+import { SettingsHome } from './components/SettingsHome'
+import { AppSidebar } from './components/navigation/AppSidebar'
+import { BottomDock } from './components/navigation/BottomDock'
+import type { MainTab } from './components/navigation/types'
 import { LockScreen } from './components/LockScreen'
 import { LoginScreen } from './components/LoginScreen'
 import { PrivacyModal } from './components/PrivacyModal'
@@ -41,7 +43,7 @@ import {
 } from './lib/householdHub'
 import { childKindForFolder, childSpacesOf, isFolderSpace } from './lib/spacePresets'
 import { isPlatformAdmin } from './lib/admin'
-import { AppIcon, UiLock } from './components/AppIcon'
+import { ArrowLeft } from 'lucide-react'
 import { captureJoinFromWindow } from './lib/joinInvite'
 import { isJoiningHousehold, resolveInvitedHousehold } from './lib/inviteContext'
 import { usePlanPreview, resolveEffectivePlanTier } from './hooks/usePlanPreview'
@@ -61,10 +63,10 @@ captureJoinFromWindow(
 
 /** Contenedor raíz migrado a Tailwind (shell móvil premium, fase 1). */
 const PAGE_CANVAS_CLASS =
-  'min-h-dvh min-h-[100dvh] bg-paper font-body text-ink antialiased [text-size-adjust:100%] bg-[radial-gradient(1100px_640px_at_0%_-8%,rgba(0,128,128,0.18),transparent_55%),radial-gradient(900px_560px_at_100%_0%,rgba(255,127,80,0.16),transparent_48%),radial-gradient(700px_480px_at_70%_100%,rgba(255,165,0,0.1),transparent_50%),linear-gradient(165deg,#eef6f6_0%,#f7f9f8_45%,#f3f1ec_100%)]'
+  'flex min-h-dvh min-h-[100dvh] flex-col bg-paper font-body text-ink antialiased [text-size-adjust:100%] bg-[radial-gradient(1100px_640px_at_0%_-8%,rgba(0,128,128,0.18),transparent_55%),radial-gradient(900px_560px_at_100%_0%,rgba(255,127,80,0.16),transparent_48%),radial-gradient(700px_480px_at_70%_100%,rgba(255,165,0,0.1),transparent_50%),linear-gradient(165deg,#eef6f6_0%,#f7f9f8_45%,#f3f1ec_100%)]'
 
 const APP_SHELL_CLASS =
-  'relative mx-auto flex w-full min-h-0 max-w-[70rem] flex-col overflow-x-clip px-4 pt-5 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))]'
+  'relative mx-auto flex w-full min-h-0 max-w-[70rem] flex-1 flex-col overflow-x-clip px-4 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] min-[861px]:pb-5'
 
 const APP_LOADING_TEXT_CLASS =
   'py-16 text-center text-sm font-medium tracking-tight text-muted'
@@ -88,9 +90,6 @@ export default function App() {
   const [spaceFormDefaults, setSpaceFormDefaults] = useState<
     SpaceFormDefaults | undefined
   >(undefined)
-  const [sidebarOpen, setSidebarOpen] = useState(() =>
-    window.matchMedia('(min-width: 861px)').matches,
-  )
   const [showPrivacy, setShowPrivacy] = useState(false)
   const [showIdentitySetup, setShowIdentitySetup] = useState(false)
   const [showHousehold, setShowHousehold] = useState(false)
@@ -100,9 +99,24 @@ export default function App() {
   const [spaceQuery, setSpaceQuery] = useState('')
   const [unlocked, setUnlocked] = useState(() => isUnlocked())
   const [expenseNudge, setExpenseNudge] = useState(0)
-  const [mainView, setMainView] = useState<
-    'dashboard' | 'espacios' | 'ahorros' | 'cotizaciones' | 'ajustes'
-  >('espacios')
+  const [mainView, setMainView] = useState<MainTab>('dashboard')
+  const [requestedSpaceTab, setRequestedSpaceTab] = useState<
+    'resumen' | 'gastos' | 'personas' | 'saldos' | null
+  >(null)
+  const [mobileSpaceDetail, setMobileSpaceDetail] = useState(false)
+  const [isDesktopLayout, setIsDesktopLayout] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 861px)').matches
+      : true,
+  )
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 861px)')
+    const update = () => setIsDesktopLayout(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
   const [upgradeFeature, setUpgradeFeature] = useState<UpgradeFeature | null>(null)
   const [pendingExpenseDraft, setPendingExpenseDraft] = useState<{
     spaceId: string
@@ -344,66 +358,125 @@ export default function App() {
   const openHousehold = () => {
     void tenant.refresh()
     setShowHousehold(true)
-    setSidebarOpen(false)
   }
   const openPlans = () => {
     setShowPlans(true)
-    setSidebarOpen(false)
   }
   const openUpgrade = (feature: UpgradeFeature) => {
     setUpgradeFeature(feature)
-    setSidebarOpen(false)
   }
-  const navigateModule = (
-    view: 'dashboard' | 'espacios' | 'ahorros' | 'cotizaciones' | 'ajustes',
-    feature?: UpgradeFeature,
-  ) => {
-    if (feature === 'budgets' && !tierIncludesFeature(planTier, 'budgets')) {
-      openUpgrade('budgets')
-      return
-    }
-    if (view === 'ahorros' && !tierIncludesFeature(planTier, 'savings')) {
-      openUpgrade('savings')
-      return
-    }
-    if (view === 'cotizaciones' && !tierIncludesFeature(planTier, 'wishlist')) {
-      openUpgrade('wishlist')
-      return
-    }
-    if (view === 'ajustes') {
-      setShowPrivacy(true)
-      setSidebarOpen(false)
-      return
-    }
+
+  const navigateMain = (view: MainTab) => {
     setMainView(view)
-    setSidebarOpen(view === 'espacios' && window.matchMedia('(min-width: 861px)').matches)
+    if (view !== 'espacios') setMobileSpaceDetail(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  const registerWishlistExpense = (spaceId: string, draft: ExpenseDraft) => {
+
+  const resolveExpenseTargetSpace = () => {
+    const pickLeaf = (id: string | null) => {
+      if (!id) return null
+      const space = visibleSpaces.find((item) => item.id === id)
+      if (!space || isFolderSpace(space)) return null
+      return space
+    }
+    return (
+      pickLeaf(store.activeSpaceId) ??
+      expenseSpacesList.find((space) => !isFolderSpace(space)) ??
+      null
+    )
+  }
+
+  const handleGlobalAddExpense = () => {
+    const target = resolveExpenseTargetSpace()
+    if (!target) {
+      if (
+        confirm(
+          'Primero necesitas un espacio con gastos. ¿Quieres crear uno ahora?',
+        )
+      ) {
+        openSpaceForm()
+      }
+      return
+    }
+    store.setActiveSpaceId(target.id)
+    setMainView('espacios')
+    setMobileSpaceDetail(true)
+    setExpenseNudge((value) => value + 1)
+  }
+
+  const openSpaceSaldos = (spaceId: string) => {
     store.setActiveSpaceId(spaceId)
     setMainView('espacios')
-    setSidebarOpen(false)
-    setPendingExpenseDraft({ spaceId, draft })
+    setMobileSpaceDetail(true)
+    setRequestedSpaceTab('saldos')
+  }
+
+  const selectSpace = (spaceId: string) => {
+    store.setActiveSpaceId(spaceId)
+    setMobileSpaceDetail(true)
   }
 
   const planLimits = limitsFor(planTier)
 
-  const navItems = [
-    { id: 'dashboard' as const, label: 'Dashboard global', locked: false },
-    { id: 'espacios' as const, label: 'Mis espacios', locked: false },
-    { id: 'ahorros' as const, label: 'Metas de ahorro', locked: !planLimits.features.savings },
-    {
-      id: 'cotizaciones' as const,
-      label: 'Planificador de compras',
-      locked: !planLimits.features.wishlist,
-    },
-    { id: 'ajustes' as const, label: 'Ajustes', locked: false },
-  ]
+  const goHome = () => navigateMain('dashboard')
 
-  const goHome = () => {
-    setMainView('dashboard')
-    setSidebarOpen(window.matchMedia('(min-width: 861px)').matches)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const showMobileSpacePicker =
+    mainView === 'espacios' && !mobileSpaceDetail && !isDesktopLayout
+
+  const showMobileSpaceBack =
+    mainView === 'espacios' && mobileSpaceDetail && !isDesktopLayout
+
+  const showSpaceDetail =
+    mainView === 'espacios' &&
+    Boolean(activeSpace) &&
+    (isDesktopLayout || mobileSpaceDetail)
+
+  const espaciosSpacesSidebar = (
+    <>
+      {tenant.households.length > 1 ? (
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+          Hogar
+          <select
+            className="rounded-brand-sm border border-line bg-paper px-2 py-1.5 text-sm text-ink"
+            value={tenant.activeHouseholdId ?? ''}
+            onChange={(event) => tenant.setActiveHouseholdId(event.target.value)}
+          >
+            {tenant.households.map((household) => (
+              <option key={household.id} value={household.id}>
+                {household.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      <div className="text-xs font-bold uppercase tracking-wide text-muted">Carpetas</div>
+      <label className="block">
+        <span className="sr-only">Buscar espacio</span>
+        <input
+          type="search"
+          className="w-full rounded-brand-sm border border-line bg-paper px-2.5 py-2 text-sm"
+          value={spaceQuery}
+          onChange={(event) => setSpaceQuery(event.target.value)}
+          placeholder="Buscar…"
+        />
+      </label>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {visibleSpaces.length === 0 ? (
+          <p className="text-center text-xs text-muted">Sin espacios todavía.</p>
+        ) : (
+          <GroupedSpaceList
+            spaces={visibleSpaces}
+            activeSpaceId={store.activeSpaceId}
+            query={spaceQuery}
+            onSelect={selectSpace}
+            onCreateInFolder={(folderId, childKind) =>
+              openSpaceForm({ kind: childKind, parentSpaceId: folderId })
+            }
+          />
+        )}
+      </div>
+    </>
+  )
 
   return (
     <div className={PAGE_CANVAS_CLASS}>
@@ -427,217 +500,78 @@ export default function App() {
         </div>
       ) : null}
       <OnboardingTour ready={store.ready} />
-      <header className="topbar">
-        <div className="brand-block">
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm menu-toggle hide-sm"
-            aria-label={sidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
-            aria-expanded={sidebarOpen}
-            onClick={() => setSidebarOpen((v) => !v)}
-          >
-            <AppIcon name="menu" size={20} className="ui-icon" />
-          </button>
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <BrandLogo size="md" showWordmark onHomeClick={goHome} />
-          <div className="brand-sub-wrap">
+          <div className="min-w-0">
             {canOpenHousehold ? (
-              <>
-                <button
-                  type="button"
-                  className="brand-sub brand-sub-link hide-sm"
-                  onClick={openHousehold}
-                >
-                  {tenant.activeHousehold?.name ?? 'Mi hogar'}
-                  {householdLimits ? ` · Plan ${householdLimits.label}` : ''}
-                  {tenant.profile?.firstName
-                    ? ` · ${tenant.profile.firstName}`
-                    : ''}
-                </button>
-                <button
-                  type="button"
-                  className="brand-sub brand-sub-link show-sm"
-                  onClick={openHousehold}
-                >
-                  {tenant.activeHousehold?.name ?? 'Mi hogar'}
-                </button>
-              </>
+              <button
+                type="button"
+                className="truncate text-left text-xs font-medium text-muted hover:text-teal"
+                onClick={openHousehold}
+              >
+                {tenant.activeHousehold?.name ?? 'Mi hogar'}
+                {householdLimits ? ` · ${householdLimits.label}` : ''}
+              </button>
             ) : (
-              <div className="brand-sub">
+              <p className="text-xs text-muted">
                 {store.localIdentity?.name
                   ? `Local · ${store.localIdentity.name}`
                   : BRAND.tagline}
-              </div>
+              </p>
             )}
           </div>
         </div>
-        <div className="topbar-actions">
-          <button type="button" className="btn btn-ghost btn-sm hide-sm" onClick={openPlans}>
-            Plan {limitsFor(planTier).label}
-          </button>
-          {localDevelopment ? (
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm hide-sm"
-              onClick={() => {
-                if (
-                  confirm(
-                    '¿Restablecer datos de ejemplo? Se perderán los cambios locales.',
-                  )
-                ) {
-                  store.resetDemo()
-                }
-              }}
-            >
-              Datos de ejemplo
-            </button>
-          ) : null}
-          {canOpenHousehold ? (
-            <button
-              type="button"
-              className="btn btn-secondary family-entry hide-sm"
-              onClick={openHousehold}
-            >
-              Familia
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              if (
-                tenant.activeHousehold &&
-                !canAddSpace(tenant.activeHousehold, expenseSpacesList)
-              ) {
-                alert(
-                  `El plan ${limitsFor(tenant.activeHousehold.planTier).label} admite hasta ${limitsFor(tenant.activeHousehold.planTier).maxSpaces} espacios.`,
-                )
-                return
-              }
-              openSpaceForm()
-            }}
-          >
-            + Nuevo espacio
-          </button>
-        </div>
+        <button
+          type="button"
+          className="hidden shrink-0 rounded-brand-sm border border-line px-3 py-1.5 text-xs font-semibold text-ink-soft hover:border-teal/30 min-[861px]:inline-flex"
+          onClick={() => {
+            if (
+              tenant.activeHousehold &&
+              !canAddSpace(tenant.activeHousehold, expenseSpacesList)
+            ) {
+              alert(
+                `El plan ${limitsFor(tenant.activeHousehold.planTier).label} admite hasta ${limitsFor(tenant.activeHousehold.planTier).maxSpaces} espacios.`,
+              )
+              return
+            }
+            openSpaceForm()
+          }}
+        >
+          + Carpeta
+        </button>
       </header>
 
-      <div
-        className={`layout${sidebarOpen ? ' sidebar-open' : ' sidebar-closed'}`}
-      >
-        {sidebarOpen ? (
-          <button
-            type="button"
-            className="sidebar-backdrop"
-            aria-label="Cerrar menú"
-            onClick={() => setSidebarOpen(false)}
-          />
-        ) : null}
-        <aside className="panel panel-pad side-panel">
-          <nav className="sidebar-primary-nav" aria-label="Módulos principales">
-            {navItems.map((item) => (
+      <div className="flex min-h-0 flex-1 gap-4 min-[861px]:gap-5">
+        <AppSidebar
+          active={mainView}
+          onSelect={navigateMain}
+          onAddExpense={handleGlobalAddExpense}
+          children={mainView === 'espacios' ? espaciosSpacesSidebar : null}
+          footer={
+            mainView === 'espacios' ? (
               <button
-                key={item.id}
                 type="button"
-                className={`sidebar-nav-link${mainView === item.id ? ' active' : ''}${item.locked ? ' nav-locked' : ''}`}
-                onClick={() => navigateModule(item.id)}
+                className="w-full rounded-brand-sm border border-teal/30 bg-teal/5 py-2 text-xs font-semibold text-teal"
+                onClick={() => openSpaceForm()}
               >
-                {item.locked ? <UiLock size={14} className="ui-icon ui-icon-lock ui-icon-inline" /> : null}
-                {item.label}
+                + Nueva carpeta / espacio
               </button>
-            ))}
-          </nav>
+            ) : null
+          }
+        />
 
-          {mainView === 'espacios' ? (
-            <>
-          {tenant.households.length > 1 ? (
-            <label className="field household-switcher">
-              Hogar
-              <select
-                value={tenant.activeHouseholdId ?? ''}
-                onChange={(event) =>
-                  tenant.setActiveHouseholdId(event.target.value)
-                }
-              >
-                {tenant.households.map((household) => (
-                  <option key={household.id} value={household.id}>
-                    {household.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+        <main className="min-h-0 min-w-0 flex-1 pb-2">
+          {showMobileSpaceBack ? (
+            <button
+              type="button"
+              className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal min-[861px]:hidden"
+              onClick={() => setMobileSpaceDetail(false)}
+            >
+              <ArrowLeft size={18} aria-hidden />
+              Todos los espacios
+            </button>
           ) : null}
-          <div className="side-head">
-            <div className="side-title">Espacios</div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm sidebar-close show-sm"
-              onClick={() => setSidebarOpen(false)}
-            >
-              Cerrar
-            </button>
-          </div>
-          <label className="sidebar-search">
-            <span className="sr-only">Buscar espacio</span>
-            <input
-              type="search"
-              value={spaceQuery}
-              onChange={(event) => setSpaceQuery(event.target.value)}
-              placeholder="Buscar espacio…"
-            />
-          </label>
-          <div className="space-list">
-            {visibleSpaces.length === 0 ? (
-              <p className="sidebar-empty">
-                Todavía no hay espacios. Crea uno con Nuevo, abajo.
-              </p>
-            ) : (
-              <GroupedSpaceList
-                spaces={visibleSpaces}
-                activeSpaceId={store.activeSpaceId}
-                query={spaceQuery}
-                onSelect={(spaceId) => {
-                  store.setActiveSpaceId(spaceId)
-                  setSidebarOpen(false)
-                }}
-                onCreateInFolder={(folderId, childKind) => {
-                  setSidebarOpen(false)
-                  openSpaceForm({ kind: childKind, parentSpaceId: folderId })
-                }}
-              />
-            )}
-          </div>
-            </>
-          ) : null}
-          <div className="sidebar-tools">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => {
-                setSidebarOpen(false)
-                openSpaceForm()
-              }}
-            >
-              + Nuevo espacio
-            </button>
-            {canOpenHousehold ? (
-              <button
-                type="button"
-                className="btn btn-family btn-sm dock-duplicate"
-                onClick={openHousehold}
-              >
-                Mi hogar y familia
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm hide-sm"
-              onClick={openPlans}
-            >
-              Plan {planLimits.label}
-            </button>
-            <InstallButton />
-          </div>
-        </aside>
 
         {mainView === 'dashboard' && tenant.activeHousehold ? (
           <HouseholdDashboard
@@ -649,38 +583,86 @@ export default function App() {
             onOpenHousehold={openHousehold}
             onOpenPlans={openPlans}
             onOpenSpace={(spaceId) => {
-              store.setActiveSpaceId(spaceId)
-              navigateModule('espacios')
+              selectSpace(spaceId)
+              navigateMain('espacios')
             }}
-            onOpenSavings={() => navigateModule('ahorros')}
-            onOpenWishlist={() => navigateModule('cotizaciones')}
+            onOpenSavings={() => openUpgrade('savings')}
+            onOpenWishlist={() => openUpgrade('wishlist')}
           />
         ) : mainView === 'dashboard' ? (
-          <section className="panel welcome">
-            <h1>Dashboard global</h1>
-            <p>Resumen del hogar, saldos y accesos rápidos.</p>
+          <section className="rounded-brand border border-line bg-surface-solid p-5 shadow-sm">
+            <h1 className="font-display text-2xl font-bold text-ink">Inicio</h1>
+            <p className="mt-1 text-sm text-muted">Resumen del hogar y accesos rápidos.</p>
             {visibleSpaces.length === 0 ? (
-              <button type="button" className="btn btn-primary" onClick={() => openSpaceForm()}>
+              <button
+                type="button"
+                className="mt-4 rounded-brand-sm bg-teal px-4 py-2 text-sm font-semibold text-white"
+                onClick={() => openSpaceForm()}
+              >
                 Crear primer espacio
               </button>
             ) : (
-              <button type="button" className="btn btn-primary" onClick={() => navigateModule('espacios')}>
-                Ir a mis espacios
+              <button
+                type="button"
+                className="mt-4 rounded-brand-sm bg-teal px-4 py-2 text-sm font-semibold text-white"
+                onClick={() => navigateMain('espacios')}
+              >
+                Ver espacios
               </button>
             )}
           </section>
+        ) : mainView === 'saldos' ? (
+          <BalancesOverview
+            spaces={visibleSpaces}
+            onOpenSpaceSaldos={openSpaceSaldos}
+          />
+        ) : mainView === 'ajustes' ? (
+          <SettingsHome
+            planLabel={planLimits.label}
+            householdName={tenant.activeHousehold?.name}
+            canOpenHousehold={canOpenHousehold}
+            onOpenSettings={() => setShowPrivacy(true)}
+            onOpenHousehold={openHousehold}
+            onOpenPlans={openPlans}
+            localDevelopment={localDevelopment}
+            onResetDemo={
+              localDevelopment
+                ? () => {
+                    if (
+                      confirm(
+                        '¿Restablecer datos de ejemplo? Se perderán los cambios locales.',
+                      )
+                    ) {
+                      store.resetDemo()
+                    }
+                  }
+                : undefined
+            }
+          />
+        ) : mainView === 'espacios' && showMobileSpacePicker ? (
+          <div className="flex flex-col gap-3 min-[861px]:hidden">
+            <h1 className="font-display text-xl font-bold text-ink">Espacios</h1>
+            {espaciosSpacesSidebar}
+            <button
+              type="button"
+              className="rounded-brand-sm border border-teal/30 py-2 text-sm font-semibold text-teal"
+              onClick={() => openSpaceForm()}
+            >
+              + Nueva carpeta / espacio
+            </button>
+          </div>
         ) : mainView === 'espacios' && activeSpace && isFolderSpace(activeSpace) ? (
           <SpaceFolderView
             folder={activeSpace}
             children={childSpacesOf(visibleSpaces, activeSpace.id)}
-            onOpenChild={(spaceId) => store.setActiveSpaceId(spaceId)}
+            onOpenChild={(spaceId) => selectSpace(spaceId)}
             onCreateChild={() => {
               const childKind = childKindForFolder(activeSpace.kind) ?? 'viaje'
               openSpaceForm({ kind: childKind, parentSpaceId: activeSpace.id })
             }}
             onDeleteFolder={() => store.deleteSpace(activeSpace.id)}
           />
-        ) : mainView === 'espacios' && activeSpace ? (
+        ) : showSpaceDetail && activeSpace ? (
           <SpaceView
             space={activeSpace}
             expenseNudge={expenseNudge}
@@ -729,80 +711,26 @@ export default function App() {
                 : null
             }
             onConsumePendingExpenseDraft={() => setPendingExpenseDraft(null)}
+            navigateTab={requestedSpaceTab}
+            onNavigateTabConsumed={() => setRequestedSpaceTab(null)}
           />
-        ) : mainView === 'ahorros' ? (
-          <SavingsSection
-            hubSpace={moduleHub}
-            members={householdMembers}
-            planTier={planTier}
-            onOpenUpgrade={() => openUpgrade('savings')}
-            defaultMemberId={myUid}
-            onAddGoal={store.addSavingsGoal}
-            onRemoveGoal={store.removeSavingsGoal}
-            onAddMovement={store.addSavingsMovement}
-            onRemoveMovement={store.removeSavingsMovement}
-          />
-        ) : mainView === 'cotizaciones' ? (
-          <WishlistSection
-            hubSpace={moduleHub}
-            members={householdMembers}
-            expenseSpaces={visibleSpaces}
-            planTier={planTier}
-            onOpenUpgrade={() => openUpgrade('wishlist')}
-            onAddItem={store.addWishlistItem}
-            onUpdateItem={store.updateWishlistItem}
-            onRemoveItem={store.removeWishlistItem}
-            onAddQuote={store.addWishlistQuote}
-            onRemoveQuote={store.removeWishlistQuote}
-            onRegisterExpense={registerWishlistExpense}
-            defaultPaidById={myUid}
-          />
-        ) : mainView === 'espacios' ? (
-          <section className="panel welcome">
-            {visibleSpaces.length === 0 ? (
-              <>
-                <div className="welcome-brand">
-                  <BrandLogo size="hero" showWordmark />
-                </div>
-                <p>
-                  Arma un espacio para el hogar o un viaje, o invita a la familia
-                  para compartir la cuenta.
-                </p>
-                <div className="welcome-actions">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => openSpaceForm()}
-                  >
-                    Crear primer espacio
-                  </button>
-                  {canOpenHousehold ? (
-                    <button
-                      type="button"
-                      className="btn btn-family"
-                      onClick={openHousehold}
-                    >
-                      Invitar a la familia
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => setShowPrivacy(true)}
-                  >
-                    Ajustes
-                  </button>
-                  <InstallButton />
-                </div>
-              </>
-            ) : (
-              <>
-                <h1>Elige un espacio</h1>
-                <p>O crea uno nuevo para empezar a cargar gastos.</p>
-              </>
-            )}
+        ) : mainView === 'espacios' && visibleSpaces.length === 0 ? (
+          <section className="rounded-brand border border-dashed border-line bg-surface-solid p-6 text-center">
+            <BrandLogo size="hero" showWordmark />
+            <p className="mt-4 text-sm text-muted">
+              Crea tu primera carpeta: hogar, viajes o salidas. El botón + sirve
+              para cargar gastos en cuanto exista un espacio.
+            </p>
+            <button
+              type="button"
+              className="mt-4 rounded-brand-sm bg-teal px-4 py-2 text-sm font-semibold text-white"
+              onClick={() => openSpaceForm()}
+            >
+              Crear espacio
+            </button>
           </section>
         ) : null}
+        </main>
       </div>
 
       {showSpaceForm ? (
@@ -935,76 +863,11 @@ export default function App() {
         />
       ) : null}
 
-      <nav className="app-dock" aria-label="Navegación principal">
-        <button
-          type="button"
-          className={`dock-gastos${mainView === 'espacios' ? ' active' : ''}`}
-          onClick={() => {
-            if (mainView === 'espacios') {
-              setSidebarOpen((v) => !v)
-            } else {
-              navigateModule('espacios')
-            }
-          }}
-        >
-          <AppIcon name="menu" size={20} className="ui-icon" />
-          Espacios
-        </button>
-        <button
-          type="button"
-          className={`dock-ahorros${mainView === 'ahorros' ? ' active' : ''}${!planLimits.features.savings ? ' dock-locked' : ''}`}
-          onClick={() => navigateModule('ahorros')}
-        >
-          {!planLimits.features.savings ? (
-            <UiLock size={18} className="ui-icon ui-icon-lock" />
-          ) : (
-            <AppIcon name="target" size={20} className="ui-icon" />
-          )}
-          Ahorros
-        </button>
-        <button
-          type="button"
-          className={`dock-cotizaciones${mainView === 'cotizaciones' ? ' active' : ''}${!planLimits.features.wishlist ? ' dock-locked' : ''}`}
-          onClick={() => navigateModule('cotizaciones')}
-        >
-          {!planLimits.features.wishlist ? (
-            <UiLock size={18} className="ui-icon ui-icon-lock" />
-          ) : (
-            <AppIcon name="layout-grid" size={20} className="ui-icon" />
-          )}
-          Compras
-        </button>
-        <button
-          type="button"
-          className="dock-gasto"
-          onClick={() => {
-            navigateModule('espacios')
-            if (!activeSpace) {
-              openSpaceForm()
-              return
-            }
-            setExpenseNudge((n) => n + 1)
-          }}
-        >
-          <span aria-hidden="true">+</span>
-          Gasto
-        </button>
-        <button
-          type="button"
-          className={`dock-familia${mainView === 'dashboard' ? ' active' : ''}`}
-          onClick={() => navigateModule('dashboard')}
-        >
-          <AppIcon name="home" size={20} className="ui-icon" />
-          Inicio
-        </button>
-        <button
-          type="button"
-          onClick={() => navigateModule('ajustes')}
-        >
-          <AppIcon name="settings" size={20} className="ui-icon" />
-          Ajustes
-        </button>
-      </nav>
+      <BottomDock
+        active={mainView}
+        onSelect={navigateMain}
+        onAddExpense={handleGlobalAddExpense}
+      />
 
       {upgradeFeature ? (
         <UpgradeModal

@@ -1,0 +1,1 @@
+export type MainTab = 'dashboard' | 'espacios' | 'saldos' | 'ajustes'

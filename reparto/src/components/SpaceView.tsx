@@ -150,6 +150,9 @@ interface Props {
   onMoveExpense?: (expenseId: string, toSpaceId: string) => void
   onOpenUpgrade?: (feature: UpgradeFeature) => void
   onHistoryBlocked?: () => void
+  /** Cambia la pestaña interna (p. ej. desde vista global de Saldos). */
+  navigateTab?: Tab | null
+  onNavigateTabConsumed?: () => void
 }
 
 export function SpaceView({
@@ -179,6 +182,8 @@ export function SpaceView({
   onMoveExpense,
   onOpenUpgrade,
   onHistoryBlocked,
+  navigateTab = null,
+  onNavigateTabConsumed,
 }: Props) {
   const preset = presetForSpace(space)
   const [tab, setTab] = useState<Tab>('resumen')
@@ -426,6 +431,12 @@ export function SpaceView({
     openCreate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expenseNudge])
+
+  useEffect(() => {
+    if (!navigateTab) return
+    setTab(navigateTab)
+    onNavigateTabConsumed?.()
+  }, [navigateTab, onNavigateTabConsumed])
 
   useEffect(() => {
     if (peopleNudge === lastPeopleNudge.current) return
