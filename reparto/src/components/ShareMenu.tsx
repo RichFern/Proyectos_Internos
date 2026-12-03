@@ -12,6 +12,9 @@ import {
   settlementsShareText,
 } from '../lib/export'
 
+const shareItemCls =
+  'flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-50'
+
 interface Props {
   space: Space
   month: MonthFilter
@@ -19,6 +22,7 @@ interface Props {
   memberName: (id: string) => string
   disabled?: boolean
   allowExport?: boolean
+  triggerClassName?: string
 }
 
 export function ShareMenu({
@@ -28,6 +32,7 @@ export function ShareMenu({
   memberName,
   disabled = false,
   allowExport = true,
+  triggerClassName = 'rounded-full border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100',
 }: Props) {
   const [open, setOpen] = useState(false)
   const [personId, setPersonId] = useState(members[0]?.id ?? '')
@@ -63,10 +68,10 @@ export function ShareMenu({
   }
 
   return (
-    <div className="share-menu" ref={ref}>
+    <div className="relative" ref={ref}>
       <button
         type="button"
-        className="btn btn-secondary btn-sm"
+        className={`${triggerClassName}${disabled ? ' cursor-not-allowed opacity-50' : ''}`}
         disabled={disabled}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -74,29 +79,32 @@ export function ShareMenu({
         WhatsApp
       </button>
       {open ? (
-        <div className="share-dropdown">
-          <p className="share-title">Enviar por WhatsApp</p>
+        <div className="absolute left-0 top-full z-30 mt-2 max-h-[min(24rem,70vh)] w-72 overflow-y-auto rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
+          <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wide text-gray-500">
+            Enviar por WhatsApp
+          </p>
           <button
             type="button"
-            className="share-item"
+            className={shareItemCls}
             onClick={() => send(monthShareText(space, month, memberName))}
           >
-            <strong>Detalle completo</strong>
-            <span>Gastos, total y cómo saldar</span>
+            <strong className="text-gray-900">Detalle completo</strong>
+            <span className="text-xs text-gray-500">Gastos, total y cómo saldar</span>
           </button>
           <button
             type="button"
-            className="share-item"
+            className={shareItemCls}
             onClick={() => send(settlementsShareText(space, month))}
           >
-            <strong>Cómo saldar</strong>
-            <span>Solo quién le transfiere a quién</span>
+            <strong className="text-gray-900">Cómo saldar</strong>
+            <span className="text-xs text-gray-500">Solo quién le transfiere a quién</span>
           </button>
           {members.length > 0 ? (
             <>
-              <label className="field share-person">
+              <label className="mt-2 flex flex-col gap-1 px-2 text-xs font-medium text-gray-600">
                 Persona
                 <select
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800"
                   value={selectedPersonId}
                   onChange={(event) => setPersonId(event.target.value)}
                 >
@@ -109,31 +117,31 @@ export function ShareMenu({
               </label>
               <button
                 type="button"
-                className="share-item"
+                className={shareItemCls}
                 onClick={() => send(personBalanceText(space, month, selectedPersonId))}
               >
-                <strong>Saldo de esa persona</strong>
-                <span>Pagó, le corresponde y neto</span>
+                <strong className="text-gray-900">Saldo de esa persona</strong>
+                <span className="text-xs text-gray-500">Pagó, le corresponde y neto</span>
               </button>
               <button
                 type="button"
-                className="share-item"
+                className={shareItemCls}
                 onClick={() => send(personDetailText(space, month, selectedPersonId))}
               >
-                <strong>Detalle de esa persona</strong>
-                <span>Saldo más lo que pagó</span>
+                <strong className="text-gray-900">Detalle de esa persona</strong>
+                <span className="text-xs text-gray-500">Saldo más lo que pagó</span>
               </button>
             </>
           ) : null}
-          <button type="button" className="share-item" onClick={() => void copyMonth()}>
-            <strong>{copied ? 'Copiado' : 'Copiar el mes'}</strong>
-            <span>Para pegarlo donde quieras</span>
+          <button type="button" className={shareItemCls} onClick={() => void copyMonth()}>
+            <strong className="text-gray-900">{copied ? 'Copiado' : 'Copiar el mes'}</strong>
+            <span className="text-xs text-gray-500">Para pegarlo donde quieras</span>
           </button>
           {allowExport ? (
-            <div className="share-extra">
+            <div className="mt-2 flex flex-wrap gap-2 border-t border-gray-100 px-2 pt-2">
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
+                className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
                 onClick={() => {
                   exportCartolaCsv(space, month, memberName)
                   setOpen(false)
@@ -143,7 +151,7 @@ export function ShareMenu({
               </button>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
+                className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
                 onClick={() => {
                   exportMonthPdf(space, month, memberName)
                   setOpen(false)
@@ -153,7 +161,7 @@ export function ShareMenu({
               </button>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
+                className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
                 onClick={() => {
                   exportMonthCsv(space, month, memberName)
                   setOpen(false)

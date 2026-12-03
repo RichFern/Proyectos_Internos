@@ -13,8 +13,11 @@ interface Props {
   onHistoryBlocked?: () => void
 }
 
+const MONTH_BAR =
+  'relative flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-2 shadow-sm'
+
 const btnGhost =
-  'flex h-9 w-9 items-center justify-center rounded-lg text-lg font-semibold text-gray-600 hover:bg-gray-100'
+  'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg font-semibold text-gray-600 hover:bg-gray-100'
 
 export function MonthNav({
   month,
@@ -80,7 +83,7 @@ export function MonthNav({
   }
 
   return (
-    <div className="relative flex items-center gap-1" ref={ref} role="group" aria-label="Elegir mes">
+    <div className={MONTH_BAR} ref={ref} role="group" aria-label="Elegir mes">
       <button
         type="button"
         className={btnGhost}
@@ -92,7 +95,7 @@ export function MonthNav({
 
       <button
         type="button"
-        className="min-w-[7rem] rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm"
+        className="min-w-[7rem] flex-1 rounded-lg px-2 py-1 text-sm font-semibold text-gray-900 sm:flex-none"
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((value) => !value)}

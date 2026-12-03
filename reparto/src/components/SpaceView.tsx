@@ -91,6 +91,8 @@ const CHIP =
   'inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700'
 const BTN_PRI_SM =
   'rounded-lg bg-gradient-to-r from-coral to-orange px-3 py-1.5 text-sm font-semibold text-white shadow-sm'
+const TOOLBAR_CHIP =
+  'rounded-full border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100'
 const BTN_SEC_SM =
   'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50'
 const BTN_GHOST_SM =
@@ -586,9 +588,7 @@ export function SpaceView({
       </header>
 
       <div
-        className={`flex flex-col gap-2 rounded-xl border border-gray-100 bg-white p-3 shadow-sm ${
-          toolbarExpanded ? 'ring-1 ring-teal/20' : ''
-        }`}
+        className={`flex flex-col${toolbarExpanded ? ' rounded-xl ring-1 ring-teal/20' : ''}`}
       >
         <MonthNav
           month={month}
@@ -598,11 +598,11 @@ export function SpaceView({
           canAccessMonth={(key) => canAccessHistoryMonth(planTier, key)}
           onHistoryBlocked={onHistoryBlocked}
         />
-        <div className="flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {month !== 'all' && preset.showBudgets ? (
             <button
               type="button"
-              className={`${BTN_SEC_SM}${!plan.features.budgets ? ' opacity-60' : ''}`}
+              className={`${TOOLBAR_CHIP}${!plan.features.budgets ? ' opacity-60' : ''}`}
               onClick={() => {
                 if (!plan.features.budgets) {
                   onOpenUpgrade?.('budgets')
@@ -618,7 +618,7 @@ export function SpaceView({
               )}
             </button>
           ) : null}
-          <button type="button" className={BTN_SEC_SM} onClick={() => setShowYear(true)}>
+          <button type="button" className={TOOLBAR_CHIP} onClick={() => setShowYear(true)}>
             El año
           </button>
           <ShareMenu
@@ -628,10 +628,11 @@ export function SpaceView({
             memberName={memberName}
             disabled={scopedSpace.expenses.length === 0}
             allowExport={plan.features.advancedExport}
+            triggerClassName={TOOLBAR_CHIP}
           />
           <button
             type="button"
-            className={`${BTN_SEC_SM}${!plan.features.multipleCurrencies ? ' opacity-60' : ''}`}
+            className={`${TOOLBAR_CHIP}${!plan.features.multipleCurrencies ? ' opacity-60' : ''}`}
             onClick={() => {
               if (!plan.features.multipleCurrencies) {
                 onOpenUpgrade?.('multipleCurrencies')
@@ -653,7 +654,7 @@ export function SpaceView({
           </button>
           <button
             type="button"
-            className={`${BTN_GHOST_SM}${showSearch || query ? ' bg-gray-200 text-gray-900' : ''}`}
+            className={`${TOOLBAR_CHIP}${showSearch || query ? ' bg-gray-200 text-gray-900' : ''}`}
             onClick={() => setShowSearch((open) => !open)}
             aria-label="Buscar"
           >
@@ -662,7 +663,7 @@ export function SpaceView({
         </div>
         <button
           type="button"
-          className={`${BTN_SEC_SM} md:hidden`}
+          className={`${TOOLBAR_CHIP} mt-2 md:hidden`}
           aria-expanded={toolbarExpanded}
           onClick={() => setToolbarExpanded((open) => !open)}
         >
