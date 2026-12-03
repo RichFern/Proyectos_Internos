@@ -59,6 +59,16 @@ captureJoinFromWindow(
   window.location.pathname,
 )
 
+/** Contenedor raíz migrado a Tailwind (shell móvil premium, fase 1). */
+const PAGE_CANVAS_CLASS =
+  'min-h-dvh min-h-[100dvh] bg-paper font-body text-ink antialiased [text-size-adjust:100%] bg-[radial-gradient(1100px_640px_at_0%_-8%,rgba(0,128,128,0.18),transparent_55%),radial-gradient(900px_560px_at_100%_0%,rgba(255,127,80,0.16),transparent_48%),radial-gradient(700px_480px_at_70%_100%,rgba(255,165,0,0.1),transparent_50%),linear-gradient(165deg,#eef6f6_0%,#f7f9f8_45%,#f3f1ec_100%)]'
+
+const APP_SHELL_CLASS =
+  'relative mx-auto flex w-full min-h-0 max-w-[70rem] flex-col overflow-x-clip px-4 pt-5 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))]'
+
+const APP_LOADING_TEXT_CLASS =
+  'py-16 text-center text-sm font-medium tracking-tight text-muted'
+
 export default function App() {
   const auth = useAuth()
   const store = useAppStore()
@@ -243,8 +253,10 @@ export default function App() {
 
   if (auth.cloudEnabled && auth.status === 'loading') {
     return (
-      <div className="app-shell">
-        <p className="brand-sub">Cargando tu cuenta…</p>
+      <div className={PAGE_CANVAS_CLASS}>
+        <div className={APP_SHELL_CLASS}>
+          <p className={APP_LOADING_TEXT_CLASS}>Cargando tu cuenta…</p>
+        </div>
       </div>
     )
   }
@@ -258,8 +270,10 @@ export default function App() {
 
   if (auth.cloudEnabled && tenant.loading) {
     return (
-      <div className="app-shell">
-        <p className="brand-sub">Preparando tu hogar…</p>
+      <div className={PAGE_CANVAS_CLASS}>
+        <div className={APP_SHELL_CLASS}>
+          <p className={APP_LOADING_TEXT_CLASS}>Preparando tu hogar…</p>
+        </div>
       </div>
     )
   }
@@ -313,8 +327,10 @@ export default function App() {
 
   if (!store.ready) {
     return (
-      <div className="app-shell">
-        <p className="brand-sub">Cargando {BRAND.name}…</p>
+      <div className={PAGE_CANVAS_CLASS}>
+        <div className={APP_SHELL_CLASS}>
+          <p className={APP_LOADING_TEXT_CLASS}>Cargando {BRAND.name}…</p>
+        </div>
       </div>
     )
   }
@@ -390,7 +406,8 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={PAGE_CANVAS_CLASS}>
+      <div className={APP_SHELL_CLASS}>
       <OfflineBanner />
       {previewTier ? (
         <div className="plan-preview-banner plan-preview-banner-top">
@@ -997,6 +1014,7 @@ export default function App() {
           onClose={() => setUpgradeFeature(null)}
         />
       ) : null}
+      </div>
     </div>
   )
 }
