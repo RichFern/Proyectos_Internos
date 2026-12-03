@@ -6,6 +6,8 @@ import {
 } from '../lib/plans'
 import { UiLock } from './AppIcon'
 import { Modal } from './Modal'
+import { ModalFormActions } from './ModalFormActions'
+import { MODAL_HINT } from './modalForm'
 
 export type UpgradeFeature =
   | PlanFeatureKey
@@ -135,37 +137,36 @@ export function UpgradeModal({ feature, planTier, onOpenPlans, onClose }: Props)
       subtitle={`Disponible desde ${targetPlan.label}`}
       onClose={onClose}
     >
-      <div className="upgrade-modal-body">
-        <div className="premium-upsell-icon" aria-hidden>
-          <UiLock size={32} className="ui-icon ui-icon-lock ui-icon-muted" />
+      <div className="flex flex-col items-center gap-4 text-center">
+        <div
+          className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100"
+          aria-hidden
+        >
+          <UiLock size={32} className="text-gray-400" />
         </div>
-        <p className="brand-sub">{copy.teaser}</p>
-        <p className="hint">
-          Tu plan <strong>{PLAN_LIMITS[planTier].label}</strong> no incluye este módulo.
-          Mejora a <strong>{targetPlan.label}</strong> para desbloquearlo en todos tus
-          dispositivos.
+        <p className="text-base font-medium text-gray-800">{copy.teaser}</p>
+        <p className={MODAL_HINT}>
+          Tu plan <strong className="text-gray-800">{PLAN_LIMITS[planTier].label}</strong> no
+          incluye este módulo. Mejora a{' '}
+          <strong className="text-gray-800">{targetPlan.label}</strong> para desbloquearlo en todos
+          tus dispositivos.
         </p>
-        <ul className="premium-upsell-features">
+        <ul className="w-full list-disc space-y-1 pl-5 text-left text-sm text-gray-600">
           {copy.bullets.map((bullet) => (
             <li key={bullet}>{bullet}</li>
           ))}
         </ul>
       </div>
-      <div className="modal-actions">
-        <button type="button" className="btn btn-secondary" onClick={onClose}>
-          Ahora no
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => {
-            onClose()
-            onOpenPlans()
-          }}
-        >
-          Ver planes y mejorar
-        </button>
-      </div>
+      <ModalFormActions
+        onCancel={onClose}
+        cancelLabel="Ahora no"
+        submitLabel="Ver planes y mejorar"
+        submitType="button"
+        onPrimaryClick={() => {
+          onClose()
+          onOpenPlans()
+        }}
+      />
     </Modal>
   )
 }

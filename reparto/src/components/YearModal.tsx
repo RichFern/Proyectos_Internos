@@ -13,6 +13,7 @@ import { currentMonth, formatMoney, formatMonth, formatPercent, shiftMonth } fro
 import { allCategories, categoryLabel } from '../lib/categories'
 import type { MonthFilter } from '../lib/months'
 import { AppIcon } from './AppIcon'
+import { MODAL_FIELD, MODAL_FORM, MODAL_HINT, MODAL_INPUT, MODAL_LABEL } from './modalForm'
 
 interface Props {
   space: Space
@@ -81,45 +82,65 @@ export function YearModal({ space, month, onPickMonth, onClose }: Props) {
       }
       onClose={onClose}
     >
-      {years.length > 1 ? (
-        <label className="field">
-          Año
-          <select value={year} onChange={(event) => setYear(event.target.value)}>
-            {years.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
+      <div className={MODAL_FORM}>
+        {years.length > 1 ? (
+          <div className={MODAL_FIELD}>
+            <label className={MODAL_LABEL} htmlFor="year-pick">
+              Año
+            </label>
+            <select
+              id="year-pick"
+              className={MODAL_INPUT}
+              value={year}
+              onChange={(event) => setYear(event.target.value)}
+            >
+              {years.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
 
-      <div className="form-row">
-        <label className="field">
-          Persona
-          <select value={filterPerson} onChange={(event) => setFilterPerson(event.target.value)}>
-            <option value="all">Todas</option>
-            {space.members.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          Tipo de gasto
-          <select
-            value={filterCategory}
-            onChange={(event) => setFilterCategory(event.target.value)}
-          >
-            <option value="all">Todos</option>
-            {categories.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className={MODAL_FIELD}>
+            <label className={MODAL_LABEL} htmlFor="year-filter-person">
+              Persona
+            </label>
+            <select
+              id="year-filter-person"
+              className={MODAL_INPUT}
+              value={filterPerson}
+              onChange={(event) => setFilterPerson(event.target.value)}
+            >
+              <option value="all">Todas</option>
+              {space.members.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className={MODAL_FIELD}>
+            <label className={MODAL_LABEL} htmlFor="year-filter-category">
+              Tipo de gasto
+            </label>
+            <select
+              id="year-filter-category"
+              className={MODAL_INPUT}
+              value={filterCategory}
+              onChange={(event) => setFilterCategory(event.target.value)}
+            >
+              <option value="all">Todos</option>
+              {categories.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       <div className="year-chart" role="img" aria-label={`Gastos de ${year}`}>
@@ -142,32 +163,44 @@ export function YearModal({ space, month, onPickMonth, onClose }: Props) {
           )
         })}
       </div>
-      <p className="hint">Toca un mes para verlo en la app.</p>
+      <p className={MODAL_HINT}>Toca un mes para verlo en la app.</p>
 
-      <div className="section-head" style={{ marginTop: '1.1rem' }}>
-        <h2>Comparar meses</h2>
-      </div>
-      <div className="compare-picks">
-        <label className="field">
-          Mes A
-          <select value={left} onChange={(event) => setLeft(event.target.value)}>
+      <h3 className="mt-6 text-base font-bold text-gray-900">Comparar meses</h3>
+      <div className="mt-4 grid gap-5 sm:grid-cols-2">
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="year-compare-a">
+            Mes A
+          </label>
+          <select
+            id="year-compare-a"
+            className={MODAL_INPUT}
+            value={left}
+            onChange={(event) => setLeft(event.target.value)}
+          >
             {compareOptions.map((key) => (
               <option key={key} value={key}>
                 {formatMonth(key)}
               </option>
             ))}
           </select>
-        </label>
-        <label className="field">
-          Mes B
-          <select value={right} onChange={(event) => setRight(event.target.value)}>
+        </div>
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="year-compare-b">
+            Mes B
+          </label>
+          <select
+            id="year-compare-b"
+            className={MODAL_INPUT}
+            value={right}
+            onChange={(event) => setRight(event.target.value)}
+          >
             {compareOptions.map((key) => (
               <option key={`b-${key}`} value={key}>
                 {formatMonth(key)}
               </option>
             ))}
           </select>
-        </label>
+        </div>
       </div>
       <p className="compare-story">{story}</p>
       <div className="compare-grid">

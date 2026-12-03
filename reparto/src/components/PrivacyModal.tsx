@@ -8,6 +8,13 @@ import {
   resolveDefaultCurrency,
   setDefaultCurrency,
 } from '../lib/userPreferences'
+import { ModalFormActions } from './ModalFormActions'
+import {
+  MODAL_FIELD,
+  MODAL_FORM,
+  MODAL_INPUT,
+  MODAL_LABEL,
+} from './modalForm'
 
 interface Props {
   onClose: () => void
@@ -32,18 +39,6 @@ const SECTION_BOX =
 const IDENTITY_BTN =
   'w-full rounded-lg border border-gray-200 bg-white py-2.5 font-medium text-gray-700 shadow-sm'
 
-const SELECT_CLS =
-  'w-full rounded-lg border border-gray-200 bg-white p-3 outline-none focus:ring-2 focus:ring-teal-500'
-
-const FIELD_INPUT =
-  'w-full rounded-lg border border-gray-200 bg-white p-3 text-base outline-none focus:ring-2 focus:ring-teal'
-
-const BTN_PRIMARY =
-  'flex-1 rounded-xl bg-coral py-3 text-base font-bold text-white shadow-md'
-
-const BTN_SECONDARY =
-  'flex-1 rounded-xl border border-gray-200 bg-white py-3 text-base font-semibold text-gray-700 shadow-sm'
-
 export function PrivacyModal({
   onClose,
   profile,
@@ -66,27 +61,6 @@ export function PrivacyModal({
       resolveDefaultCurrency(),
   )
 
-  const saveLocalCurrency = (event: FormEvent) => {
-    event.preventDefault()
-    setDefaultCurrency(defaultCurrency)
-    onUpdateLocalCurrency?.(defaultCurrency)
-    setMessage('Moneda habitual actualizada')
-  }
-
-  const saveCloudProfile = (event: FormEvent) => {
-    event.preventDefault()
-    if (!onUpdateProfile) return
-    void onUpdateProfile({
-      firstName,
-      lastName,
-      phone,
-      defaultCurrency,
-    }).then(() => {
-      setDefaultCurrency(defaultCurrency)
-      setMessage('Perfil actualizado')
-    })
-  }
-
   const handleBottomSave = () => {
     if (auth.cloudEnabled && profile && onUpdateProfile) {
       void onUpdateProfile({
@@ -107,8 +81,14 @@ export function PrivacyModal({
     }
   }
 
+  const onFormSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    handleBottomSave()
+  }
+
   return (
     <Modal title="Ajustes" subtitle="Cuenta y preferencias" onClose={onClose}>
+      <form className={MODAL_FORM} onSubmit={onFormSubmit}>
       {auth.cloudEnabled ? (
         <>
           <div className={SECTION_BOX}>
@@ -117,38 +97,47 @@ export function PrivacyModal({
               Sesión: <strong className="text-gray-800">{auth.user?.email ?? '—'}</strong>
             </p>
             {profile && onUpdateProfile ? (
-              <form className="flex flex-col gap-4" onSubmit={saveCloudProfile}>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-xs font-medium text-gray-600">Nombre</span>
+              <div className="flex flex-col gap-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className={MODAL_FIELD}>
+                    <label className={MODAL_LABEL} htmlFor="privacy-first">
+                      Nombre
+                    </label>
                     <input
-                      className={FIELD_INPUT}
+                      id="privacy-first"
+                      className={MODAL_INPUT}
                       value={firstName}
                       onChange={(event) => setFirstName(event.target.value)}
                       required
                     />
-                  </label>
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-xs font-medium text-gray-600">Apellido</span>
+                  </div>
+                  <div className={MODAL_FIELD}>
+                    <label className={MODAL_LABEL} htmlFor="privacy-last">
+                      Apellido
+                    </label>
                     <input
-                      className={FIELD_INPUT}
+                      id="privacy-last"
+                      className={MODAL_INPUT}
                       value={lastName}
                       onChange={(event) => setLastName(event.target.value)}
                       required
                     />
-                  </label>
+                  </div>
                 </div>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-xs font-medium text-gray-600">Teléfono</span>
+                <div className={MODAL_FIELD}>
+                  <label className={MODAL_LABEL} htmlFor="privacy-phone">
+                    Teléfono
+                  </label>
                   <input
+                    id="privacy-phone"
                     type="tel"
-                    className={FIELD_INPUT}
+                    className={MODAL_INPUT}
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
                     required
                   />
-                </label>
-              </form>
+                </div>
+              </div>
             ) : null}
             {onOpenHousehold ? (
               <button type="button" className={IDENTITY_BTN} onClick={onOpenHousehold}>
@@ -194,10 +183,13 @@ export function PrivacyModal({
           Actualmente: <strong className="text-gray-800">{loadUserPreferences().defaultCurrency}</strong>.
           Puedes cambiarla por espacio desde el espacio, y por gasto en plan Plus.
         </p>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-gray-600">Selector</span>
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="privacy-currency">
+            Moneda
+          </label>
           <select
-            className={SELECT_CLS}
+            id="privacy-currency"
+            className={MODAL_INPUT}
             value={defaultCurrency}
             onChange={(event) => setDefaultCurrencyValue(event.target.value)}
           >
@@ -207,24 +199,15 @@ export function PrivacyModal({
               </option>
             ))}
           </select>
-        </label>
-        {!auth.cloudEnabled && onUpdateLocalCurrency ? (
-          <form className="sr-only" onSubmit={saveLocalCurrency} id="privacy-currency-form" />
-        ) : null}
+        </div>
       </div>
 
       {message ? (
-        <p className="mb-2 text-center text-sm font-medium text-teal">{message}</p>
+        <p className="text-center text-sm font-medium text-teal">{message}</p>
       ) : null}
 
-      <div className="mt-6 flex gap-3">
-        <button type="button" className={BTN_PRIMARY} onClick={handleBottomSave}>
-          Guardar
-        </button>
-        <button type="button" className={BTN_SECONDARY} onClick={onClose}>
-          Cerrar
-        </button>
-      </div>
+      <ModalFormActions onCancel={onClose} cancelLabel="Cerrar" submitLabel="Guardar" />
+      </form>
     </Modal>
   )
 }

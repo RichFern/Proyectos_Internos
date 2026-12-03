@@ -3,6 +3,8 @@ import type { Member, SavingsGoal } from '../types'
 import { monthKey, parseAmount, todayISO } from '../lib/format'
 import { MonthPickerField } from './MonthPickerField'
 import { Modal } from './Modal'
+import { ModalFormActions } from './ModalFormActions'
+import { MODAL_FIELD, MODAL_FORM, MODAL_INPUT, MODAL_LABEL } from './modalForm'
 
 interface Props {
   goal: SavingsGoal
@@ -54,10 +56,14 @@ export function SavingsDepositModal({
 
   return (
     <Modal title="Abonar a la meta" subtitle={goal.name} onClose={onClose}>
-      <form className="form-grid" onSubmit={handleSubmit}>
-        <label className="field">
-          Monto
+      <form className={MODAL_FORM} onSubmit={handleSubmit}>
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="savings-amount">
+            Monto
+          </label>
           <input
+            id="savings-amount"
+            className={MODAL_INPUT}
             inputMode="decimal"
             autoFocus
             value={amount}
@@ -65,41 +71,54 @@ export function SavingsDepositModal({
             placeholder="Ej. 50000"
             required
           />
-        </label>
+        </div>
+
         <MonthPickerField
           label="Mes correspondiente"
           value={accountingMonth}
           onChange={setAccountingMonth}
         />
-        <label className="field">
-          Fecha del depósito
+
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="savings-date">
+            Fecha del depósito
+          </label>
           <input
+            id="savings-date"
             type="date"
+            className={MODAL_INPUT}
             value={depositDate}
             onChange={(e) => setDepositDate(e.target.value)}
             required
           />
-        </label>
+        </div>
+
         {isShared && members.length > 0 ? (
-          <label className="field">
-            Quién abona
-            <select value={memberId} onChange={(e) => setMemberId(e.target.value)} required>
+          <div className={MODAL_FIELD}>
+            <label className={MODAL_LABEL} htmlFor="savings-member">
+              Quién abona
+            </label>
+            <select
+              id="savings-member"
+              className={MODAL_INPUT}
+              value={memberId}
+              onChange={(e) => setMemberId(e.target.value)}
+              required
+            >
               {members.map((member) => (
                 <option key={member.id} value={member.id}>
                   {member.name}
                 </option>
               ))}
             </select>
-          </label>
+          </div>
         ) : null}
-        <div className="modal-actions">
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
-            Cancelar
-          </button>
-          <button type="submit" className="btn btn-accent" disabled={!canSubmit}>
-            Registrar abono
-          </button>
-        </div>
+
+        <ModalFormActions
+          onCancel={onClose}
+          submitLabel="Registrar abono"
+          submitDisabled={!canSubmit}
+        />
       </form>
     </Modal>
   )

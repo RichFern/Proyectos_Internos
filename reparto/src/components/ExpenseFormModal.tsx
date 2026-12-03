@@ -25,20 +25,22 @@ import {
 import { COMMON_CURRENCIES } from '../lib/currency'
 import { Modal } from './Modal'
 import { MonthPickerField } from './MonthPickerField'
+import { ModalFormActions } from './ModalFormActions'
+import {
+  MODAL_CHECKBOX_LABEL,
+  MODAL_FORM,
+  MODAL_HINT,
+  MODAL_INPUT,
+  MODAL_LABEL,
+} from './modalForm'
 
-const labelCls = 'block text-sm font-semibold text-gray-800'
-const fieldInputCls =
-  'mt-1.5 w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-base text-gray-900 outline-none focus:border-teal focus:ring-2 focus:ring-teal/20'
+const labelCls = MODAL_LABEL
+const fieldInputCls = MODAL_INPUT
 const amountInputCls =
   'w-full border-0 bg-transparent py-4 text-center text-4xl font-bold text-gray-900 caret-coral outline-none placeholder:text-gray-300'
-const hintCls = 'text-sm text-gray-500'
-const checkPillCls =
-  'inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-800 has-[:checked]:border-teal has-[:checked]:bg-teal/10'
+const hintCls = MODAL_HINT
+const checkPillCls = MODAL_CHECKBOX_LABEL
 const formRowCls = 'grid gap-4 sm:grid-cols-2'
-const btnPrimaryCls =
-  'w-full rounded-lg bg-gradient-to-r from-coral to-orange py-3 text-base font-bold text-white shadow-md transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40'
-const btnGhostCls =
-  'w-full rounded-lg border border-gray-200 py-3 text-base font-semibold text-gray-700 hover:bg-gray-50'
 const btnGhostSmCls =
   'rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-semibold text-gray-600 hover:bg-gray-50'
 const btnSecondarySmCls =
@@ -417,7 +419,7 @@ export function ExpenseFormModal({
       subtitle={titles[mode].subtitle}
       onClose={onClose}
     >
-      <form className="flex flex-col gap-5" onSubmit={submit}>
+      <form className={MODAL_FORM} onSubmit={submit}>
         <div className="-mx-1 rounded-xl bg-gray-50 px-1 py-1">
           <label className="block text-center">
             <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -867,14 +869,11 @@ export function ExpenseFormModal({
           </div>
         </details>
 
-        <div className="-mx-6 -mb-6 flex flex-col gap-3 border-t border-gray-100 bg-white px-6 py-4 pt-5">
-          <button type="submit" className={btnPrimaryCls} disabled={!canSubmit}>
-            {asInstallment && !editing ? 'Crear cuotas' : 'Guardar gasto'}
-          </button>
-          <button type="button" className={btnGhostCls} onClick={onClose}>
-            Cancelar
-          </button>
-        </div>
+        <ModalFormActions
+          onCancel={onClose}
+          submitLabel={asInstallment && !editing ? 'Crear cuotas' : 'Guardar gasto'}
+          submitDisabled={!canSubmit}
+        />
       </form>
     </Modal>
   )

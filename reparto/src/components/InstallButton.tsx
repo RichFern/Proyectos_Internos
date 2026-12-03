@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Modal } from './Modal'
+import { ModalFormActions } from './ModalFormActions'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -84,11 +85,11 @@ export function InstallButton() {
               cuenta ni App Store.
             </p>
           </div>
-          <div className="modal-actions">
-            <button type="button" className="btn btn-primary" onClick={() => setShowHelp(false)}>
-              Entendido
-            </button>
-          </div>
+          <ModalFormActions
+            submitLabel="Entendido"
+            submitType="button"
+            onPrimaryClick={() => setShowHelp(false)}
+          />
         </Modal>
       ) : null}
     </>

@@ -1,10 +1,15 @@
 import { COMMON_CURRENCIES, currencyLabel } from '../lib/currency'
+import {
+  MODAL_BTN_PRIMARY,
+  MODAL_FIELD,
+  MODAL_HINT,
+  MODAL_INPUT,
+  MODAL_LABEL,
+} from './modalForm'
 
-export const ONBOARDING_FIELD_CLASS =
-  'w-full rounded-xl border border-gray-200 bg-gray-50 p-3.5 text-lg outline-none focus:ring-2 focus:ring-teal focus:ring-teal/40'
+export const ONBOARDING_FIELD_CLASS = `${MODAL_INPUT} text-base`
 
-export const ONBOARDING_SAVE_CLASS =
-  'mt-2 w-full rounded-xl bg-coral py-4 text-lg font-bold text-white shadow-md'
+export const ONBOARDING_SAVE_CLASS = `${MODAL_BTN_PRIMARY} w-full py-3.5 text-base font-semibold`
 
 interface Props {
   value: string
@@ -20,8 +25,8 @@ export function CurrencyField({
   hint,
 }: Props) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-semibold text-gray-800" htmlFor="onboarding-currency">
+    <div className={MODAL_FIELD}>
+      <label className={MODAL_LABEL} htmlFor="onboarding-currency">
         {label}
       </label>
       <select
@@ -36,8 +41,8 @@ export function CurrencyField({
           </option>
         ))}
       </select>
-      {hint ? <p className="text-sm text-gray-500">{hint}</p> : null}
-      <p className="text-sm text-gray-500">Seleccionada: {currencyLabel(value)}</p>
+      {hint ? <p className={MODAL_HINT}>{hint}</p> : null}
+      <p className={MODAL_HINT}>Seleccionada: {currencyLabel(value)}</p>
     </div>
   )
 }

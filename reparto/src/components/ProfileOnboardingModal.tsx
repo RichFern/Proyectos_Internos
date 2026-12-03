@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { BrandLogo } from './BrandLogo'
-import { CurrencyField, ONBOARDING_FIELD_CLASS, ONBOARDING_SAVE_CLASS } from './CurrencyField'
+import { CurrencyField, ONBOARDING_FIELD_CLASS } from './CurrencyField'
+import { ModalFormActions } from './ModalFormActions'
+import { MODAL_FIELD, MODAL_FORM, MODAL_HINT, MODAL_LABEL } from './modalForm'
 import { resolveDefaultCurrency } from '../lib/userPreferences'
 import { cloudErrorMessage } from '../lib/cloudErrors'
 
@@ -84,10 +86,10 @@ export function ProfileOnboardingModal({
         ) : null}
         {inviteLoading ? <p className="mt-2 text-sm text-gray-500">Cargando invitación…</p> : null}
 
-        <form className="mt-4 flex flex-col gap-5" onSubmit={submit} noValidate>
+        <form className={MODAL_FORM} onSubmit={submit} noValidate>
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-semibold text-gray-800" htmlFor="profile-first">
+            <div className={MODAL_FIELD}>
+              <label className={MODAL_LABEL} htmlFor="profile-first">
                 Nombre
               </label>
               <input
@@ -98,8 +100,8 @@ export function ProfileOnboardingModal({
                 required
               />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-semibold text-gray-800" htmlFor="profile-last">
+            <div className={MODAL_FIELD}>
+              <label className={MODAL_LABEL} htmlFor="profile-last">
                 Apellido
               </label>
               <input
@@ -112,8 +114,8 @@ export function ProfileOnboardingModal({
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-gray-800" htmlFor="profile-phone">
+          <div className={MODAL_FIELD}>
+            <label className={MODAL_LABEL} htmlFor="profile-phone">
               Teléfono
             </label>
             <input
@@ -128,8 +130,8 @@ export function ProfileOnboardingModal({
           </div>
 
           {!joining ? (
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-semibold text-gray-800" htmlFor="profile-household">
+            <div className={MODAL_FIELD}>
+              <label className={MODAL_LABEL} htmlFor="profile-household">
                 Nombre del hogar
               </label>
               <input
@@ -150,16 +152,13 @@ export function ProfileOnboardingModal({
             hint="Se usará al crear espacios. Puedes cambiarla por espacio o por gasto."
           />
 
-          <p className="text-sm text-gray-500">Cuenta Google: {email}</p>
+          <p className={MODAL_HINT}>Cuenta Google: {email}</p>
           {error ? <p className="text-sm font-medium text-rose">{error}</p> : null}
 
-          <button
-            type="submit"
-            className={ONBOARDING_SAVE_CLASS}
-            disabled={busy || inviteLoading || Boolean(loadError)}
-          >
-            {busy ? 'Creando…' : 'Entrar a A la PaR'}
-          </button>
+          <ModalFormActions
+            submitLabel={busy ? 'Creando…' : 'Entrar a A la PaR'}
+            submitDisabled={busy || inviteLoading || Boolean(loadError)}
+          />
         </form>
       </div>
     </div>

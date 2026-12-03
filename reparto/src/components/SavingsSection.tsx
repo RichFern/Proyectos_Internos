@@ -14,6 +14,15 @@ import { ProgressRing } from './ProgressRing'
 import { Modal } from './Modal'
 import { SavingsBarChart } from './SavingsBarChart'
 import { SavingsDepositModal } from './SavingsDepositModal'
+import { ModalFormActions } from './ModalFormActions'
+import {
+  MODAL_BTN_CANCEL,
+  MODAL_FIELD,
+  MODAL_FOOTER,
+  MODAL_FORM,
+  MODAL_INPUT,
+  MODAL_LABEL,
+} from './modalForm'
 import { limitsFor } from '../lib/plans'
 import { AppIcon } from './AppIcon'
 
@@ -247,56 +256,71 @@ function SavingsContent({
             setShowCreateModal(false)
           }}
         >
-          <form className="form-grid" onSubmit={submitGoal}>
-            <label className="field">
-              Nombre
+          <form
+            className={MODAL_FORM}
+            onSubmit={submitGoal}
+          >
+            <div className={MODAL_FIELD}>
+              <label className={MODAL_LABEL} htmlFor="savings-goal-name">
+                Nombre
+              </label>
               <input
+                id="savings-goal-name"
+                className={MODAL_INPUT}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ej. Casamiento, viaje, auto…"
                 required
                 autoFocus
               />
-            </label>
-            <label className="field">
-              Monto objetivo
+            </div>
+            <div className={MODAL_FIELD}>
+              <label className={MODAL_LABEL} htmlFor="savings-goal-target">
+                Monto objetivo
+              </label>
               <input
+                id="savings-goal-target"
+                className={MODAL_INPUT}
                 inputMode="decimal"
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
                 placeholder="500000"
                 required
               />
-            </label>
-            <label className="field">
-              Fecha límite (opcional)
-              <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-            </label>
-            <label className="field">
-              Tipo
+            </div>
+            <div className={MODAL_FIELD}>
+              <label className={MODAL_LABEL} htmlFor="savings-goal-deadline">
+                Fecha límite (opcional)
+              </label>
+              <input
+                id="savings-goal-deadline"
+                type="date"
+                className={MODAL_INPUT}
+                value={deadline}
+                onChange={(e) => setDeadline(e.target.value)}
+              />
+            </div>
+            <div className={MODAL_FIELD}>
+              <label className={MODAL_LABEL} htmlFor="savings-goal-visibility">
+                Tipo
+              </label>
               <select
+                id="savings-goal-visibility"
+                className={MODAL_INPUT}
                 value={goalVisibility}
                 onChange={(e) => setGoalVisibility(e.target.value as 'shared' | 'personal')}
               >
                 <option value="shared">Compartido</option>
                 <option value="personal">Personal</option>
               </select>
-            </label>
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => {
-                  resetCreateForm()
-                  setShowCreateModal(false)
-                }}
-              >
-                Cancelar
-              </button>
-              <button type="submit" className="btn btn-accent">
-                Crear meta
-              </button>
             </div>
+            <ModalFormActions
+              onCancel={() => {
+                resetCreateForm()
+                setShowCreateModal(false)
+              }}
+              submitLabel="Crear meta"
+            />
           </form>
         </Modal>
       ) : null}
@@ -548,11 +572,15 @@ function GoalDetailModal({
           })}
         </div>
       )}
-      <div className="modal-actions">
-        <button type="button" className="btn btn-danger btn-sm" onClick={onRemove}>
+      <div className={`${MODAL_FOOTER} justify-between`}>
+        <button
+          type="button"
+          className="rounded-xl px-4 py-2.5 text-sm font-medium text-rose hover:bg-rose/10"
+          onClick={onRemove}
+        >
           Eliminar meta
         </button>
-        <button type="button" className="btn btn-accent" onClick={onClose}>
+        <button type="button" className={MODAL_BTN_CANCEL} onClick={onClose}>
           Cerrar
         </button>
       </div>

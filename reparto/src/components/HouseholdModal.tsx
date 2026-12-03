@@ -7,6 +7,16 @@ import {
   isHouseholdMemberActive,
 } from '../lib/memberDisplay'
 import { Modal } from './Modal'
+import { ModalFormActions } from './ModalFormActions'
+import {
+  MODAL_BTN_PRIMARY,
+  MODAL_BTN_CANCEL,
+  MODAL_FIELD,
+  MODAL_FORM,
+  MODAL_HINT,
+  MODAL_INPUT,
+  MODAL_LABEL,
+} from './modalForm'
 import { shareInviteWhatsApp } from '../lib/export'
 import { queueInviteEmail } from '../lib/cloud'
 
@@ -128,9 +138,9 @@ export function HouseholdModal({
       onClose={onClose}
       wide
     >
-      <section className="household-section">
-        <h3>Invitar</h3>
-        <p className="hint">
+      <section className="flex flex-col gap-4">
+        <h3 className="text-base font-bold text-gray-900">Invitar</h3>
+        <p className={MODAL_HINT}>
           Autorizás el Gmail, copiás el enlace y se lo enviás tú (WhatsApp, correo,
           etc.). La app no manda invitaciones por email sola.
         </p>
@@ -179,41 +189,54 @@ export function HouseholdModal({
         </div>
         {isOwner ? (
           <>
-            <form className="inline-invite" onSubmit={invite}>
-              <label className="field">
-                Autorizar email de un familiar
-                <div className="inline-control">
+            <form className={MODAL_FORM} onSubmit={invite}>
+              <div className={MODAL_FIELD}>
+                <label className={MODAL_LABEL} htmlFor="household-invite-email">
+                  Autorizar email de un familiar
+                </label>
+                <div className="flex flex-col gap-2 sm:flex-row">
                   <input
+                    id="household-invite-email"
                     type="email"
+                    className={MODAL_INPUT}
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="familiar@gmail.com"
                     required
                   />
-                  <button className="btn btn-primary btn-sm" disabled={busy}>
+                  <button
+                    type="submit"
+                    className={`${MODAL_BTN_PRIMARY} shrink-0 px-4`}
+                    disabled={busy}
+                  >
                     Agregar
                   </button>
                 </div>
-              </label>
+              </div>
             </form>
-            <div className="invite-link-box">
-              <input value={inviteLink} readOnly aria-label="Enlace de invitación" />
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <input
+                className={`${MODAL_INPUT} min-w-0 flex-1`}
+                value={inviteLink}
+                readOnly
+                aria-label="Enlace de invitación"
+              />
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className={MODAL_BTN_CANCEL}
                 onClick={copyInvite}
               >
                 Copiar enlace
               </button>
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className={MODAL_BTN_PRIMARY}
                 onClick={() => shareInviteWhatsApp(household.name, inviteLink)}
               >
                 WhatsApp
               </button>
             </div>
-            <p className="hint">
+            <p className={MODAL_HINT}>
               Escribí el Gmail del familiar, tocá <strong>Agregar</strong>, copiá el
               enlace y enviáselo. Tiene que entrar con esa misma cuenta de Google.
             </p>
@@ -314,11 +337,11 @@ export function HouseholdModal({
         )}
       </section>
 
-      <div className="modal-actions">
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          Listo
-        </button>
-      </div>
+      <ModalFormActions
+        submitLabel="Listo"
+        submitType="button"
+        onPrimaryClick={onClose}
+      />
     </Modal>
   )
 }

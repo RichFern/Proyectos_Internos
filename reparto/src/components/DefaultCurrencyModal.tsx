@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Modal } from './Modal'
-import { CurrencyField, ONBOARDING_SAVE_CLASS } from './CurrencyField'
+import { CurrencyField } from './CurrencyField'
+import { ModalFormActions } from './ModalFormActions'
+import { MODAL_FORM } from './modalForm'
 import { DEFAULT_CURRENCY } from '../lib/currency'
 import { setDefaultCurrency } from '../lib/userPreferences'
 
@@ -29,7 +31,7 @@ export function DefaultCurrencyModal({
       subtitle="La usaremos al crear espacios. Puedes cambiarla por espacio o por gasto cuando lo necesites."
       onClose={required ? () => {} : onClose ?? (() => {})}
     >
-      <form className="mt-4 flex flex-col gap-5" onSubmit={submit}>
+      <form className={MODAL_FORM} onSubmit={submit}>
         <CurrencyField
           value={currency}
           onChange={setCurrency}
@@ -37,19 +39,11 @@ export function DefaultCurrencyModal({
           hint="Puedes cambiarla después en Ajustes o en cada espacio."
         />
 
-        {!required && onClose ? (
-          <button
-            type="button"
-            className="w-full rounded-xl border border-gray-200 py-3 text-base font-semibold text-gray-700 hover:bg-gray-50"
-            onClick={onClose}
-          >
-            Ahora no
-          </button>
-        ) : null}
-
-        <button type="submit" className={ONBOARDING_SAVE_CLASS}>
-          Guardar moneda
-        </button>
+        <ModalFormActions
+          onCancel={!required && onClose ? onClose : undefined}
+          cancelLabel="Ahora no"
+          submitLabel="Guardar moneda"
+        />
       </form>
     </Modal>
   )

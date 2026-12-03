@@ -11,6 +11,8 @@ export default {
         coral: {
           DEFAULT: '#FF7F50',
           deep: '#E86A3C',
+          500: '#FF7F50',
+          600: '#E86A3C',
         },
         orange: {
           DEFAULT: '#FFA500',

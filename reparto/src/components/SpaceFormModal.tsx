@@ -13,6 +13,17 @@ import { IconPicker } from './IconPicker'
 import { CurrencyField } from './CurrencyField'
 import { resolveDefaultCurrency } from '../lib/userPreferences'
 import { AppIcon } from './AppIcon'
+import { ModalFormActions } from './ModalFormActions'
+import {
+  MODAL_BTN_PRIMARY,
+  MODAL_CHECKBOX_INPUT,
+  MODAL_CHECKBOX_LABEL,
+  MODAL_FIELD,
+  MODAL_FORM,
+  MODAL_HINT,
+  MODAL_INPUT,
+  MODAL_LABEL,
+} from './modalForm'
 
 const PRESET_ICONS = new Set(
   Object.values(SPACE_PRESETS).map((preset) => preset.icon),
@@ -105,6 +116,23 @@ export function SpaceFormModal({
   const isQuickSalida = kind === 'salida'
   const folderKind = folderKindForChild(kind)
 
+  const namePlaceholder =
+    kind === 'viajes'
+      ? 'Ej. Mis viajes'
+      : kind === 'viaje'
+        ? 'Ej. Mendoza 2026'
+        : kind === 'salidas'
+          ? 'Ej. Salidas con amigos'
+          : kind === 'salida'
+            ? 'Ej. Cena viernes'
+            : kind === 'eventos'
+              ? 'Ej. Eventos 2026'
+              : kind === 'evento'
+                ? 'Ej. Cumpleaños Juan'
+                : kind === 'otros'
+                  ? 'Ej. Proyectos varios'
+                  : 'Ej. Casa, Departamento centro'
+
   return (
     <Modal
       title="Nuevo espacio"
@@ -117,37 +145,30 @@ export function SpaceFormModal({
       }
       onClose={onClose}
     >
-      <form className="form-grid" onSubmit={submit}>
-        <label className="field">
-          Nombre
+      <form className={MODAL_FORM} onSubmit={submit}>
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="space-form-name">
+            Nombre
+          </label>
           <input
+            id="space-form-name"
+            className={MODAL_INPUT}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={
-              kind === 'viajes'
-                ? 'Ej. Mis viajes'
-                : kind === 'viaje'
-                  ? 'Ej. Mendoza 2026'
-                  : kind === 'salidas'
-                    ? 'Ej. Salidas con amigos'
-                    : kind === 'salida'
-                      ? 'Ej. Cena viernes'
-                      : kind === 'eventos'
-                        ? 'Ej. Eventos 2026'
-                        : kind === 'evento'
-                          ? 'Ej. Cumpleaños Juan'
-                          : kind === 'otros'
-                            ? 'Ej. Proyectos varios'
-                            : 'Ej. Casa, Departamento centro'
-            }
+            placeholder={namePlaceholder}
             autoComplete="off"
             enterKeyHint="next"
             required
           />
-        </label>
-        <label className="field">
-          Tipo
+        </div>
+
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="space-form-kind">
+            Tipo
+          </label>
           <select
+            id="space-form-kind"
+            className={MODAL_INPUT}
             value={kind}
             onChange={(e) => {
               const next = e.target.value as Space['kind']
@@ -164,16 +185,23 @@ export function SpaceFormModal({
               </option>
             ))}
           </select>
-          <span className="space-kind-preview">
-            <AppIcon name={preset.icon} size={16} className="ui-icon-inline" />
-            <strong>{preset.description}</strong>
-            <span>{preset.suggestedCategories}</span>
-          </span>
-        </label>
+          <div className="flex flex-col gap-1 rounded-xl border border-gray-100 bg-white p-3 text-sm text-gray-600">
+            <span className="flex items-center gap-2 font-semibold text-gray-800">
+              <AppIcon name={preset.icon} size={16} className="text-teal" />
+              {preset.description}
+            </span>
+            <span className={MODAL_HINT}>{preset.suggestedCategories}</span>
+          </div>
+        </div>
+
         {canPickFolder && folderKind ? (
-          <label className="field">
-            Carpeta de {KIND_LABELS[folderKind].toLowerCase()} (opcional)
+          <div className={MODAL_FIELD}>
+            <label className={MODAL_LABEL} htmlFor="space-form-folder">
+              Carpeta de {KIND_LABELS[folderKind].toLowerCase()} (opcional)
+            </label>
             <select
+              id="space-form-folder"
+              className={MODAL_INPUT}
               value={parentSpaceId}
               onChange={(e) => setParentSpaceId(e.target.value)}
             >
@@ -184,17 +212,18 @@ export function SpaceFormModal({
                 </option>
               ))}
             </select>
-            <span className="hint">
+            <p className={MODAL_HINT}>
               {folderOptions.length === 0
                 ? `Puedes crear primero una ${KIND_LABELS[folderKind].toLowerCase()}.`
                 : 'Quedará agrupado dentro de la carpeta elegida.'}
-            </span>
-          </label>
+            </p>
+          </div>
         ) : null}
+
         {!isQuickSalida ? (
           <>
-            <div className="field">
-              Icono
+            <div className={MODAL_FIELD}>
+              <span className={MODAL_LABEL}>Icono</span>
               <IconPicker value={icon} onChange={setIcon} />
             </div>
             <CurrencyField
@@ -205,58 +234,64 @@ export function SpaceFormModal({
             />
           </>
         ) : (
-          <p className="hint">
-            Usamos pesos chilenos (CLP) y reparto 50/50. Puedes cambiar la moneda
-            después si lo necesitas.
+          <p className={MODAL_HINT}>
+            Usamos pesos chilenos (CLP) y reparto 50/50. Puedes cambiar la moneda después si lo
+            necesitas.
           </p>
         )}
+
         {!isFolder ? (
-          <label className="field">
-            Descripción
+          <div className={MODAL_FIELD}>
+            <label className={MODAL_LABEL} htmlFor="space-form-desc">
+              Descripción
+            </label>
             <textarea
+              id="space-form-desc"
+              className={`${MODAL_INPUT} min-h-[4.5rem] resize-y`}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Opcional: para qué es esta cuenta"
             />
-          </label>
+          </div>
         ) : null}
+
         {canCreatePersonal && !isFolder ? (
-          <label className="choice-check">
+          <label className={MODAL_CHECKBOX_LABEL}>
             <input
               type="checkbox"
+              className={MODAL_CHECKBOX_INPUT}
               checked={personal}
               onChange={(e) => setPersonal(e.target.checked)}
             />
-            <span>
+            <span className="flex flex-col gap-0.5 text-sm text-gray-800">
               <strong>Espacio personal (solo yo)</strong>
-              <span className="hint block">
+              <span className={MODAL_HINT}>
                 Solo tú puedes verlo en este dispositivo o cuenta Google.
               </span>
             </span>
           </label>
         ) : showPersonalUpgrade ? (
-          <div className="hint">
-            <p>Espacios personales están disponibles en el plan Premium.</p>
+          <div className={MODAL_FIELD}>
+            <p className={MODAL_HINT}>
+              Espacios personales están disponibles en el plan Premium.
+            </p>
             {onOpenUpgrade ? (
-              <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenUpgrade}>
+              <button type="button" className={MODAL_BTN_PRIMARY} onClick={onOpenUpgrade}>
                 Ver plan Premium
               </button>
             ) : null}
           </div>
         ) : !isFolder ? (
-          <p className="hint">
-            Para crear un espacio personal, primero indica tu nombre en la
-            configuración de identidad.
+          <p className={MODAL_HINT}>
+            Para crear un espacio personal, primero indica tu nombre en la configuración de
+            identidad.
           </p>
         ) : null}
-        <div className="modal-actions">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Cancelar
-          </button>
-          <button type="submit" className="btn btn-primary">
-            {isFolder ? 'Crear carpeta' : 'Crear espacio'}
-          </button>
-        </div>
+
+        <ModalFormActions
+          onCancel={onClose}
+          submitLabel={isFolder ? 'Crear carpeta' : 'Crear espacio'}
+        />
       </form>
     </Modal>
   )

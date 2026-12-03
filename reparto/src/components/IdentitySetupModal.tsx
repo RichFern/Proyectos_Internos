@@ -3,7 +3,9 @@ import type { FormEvent } from 'react'
 import type { LocalIdentity } from '../lib/identity'
 import { resolveDefaultCurrency } from '../lib/userPreferences'
 import { Modal } from './Modal'
-import { CurrencyField, ONBOARDING_FIELD_CLASS, ONBOARDING_SAVE_CLASS } from './CurrencyField'
+import { CurrencyField, ONBOARDING_FIELD_CLASS } from './CurrencyField'
+import { ModalFormActions } from './ModalFormActions'
+import { MODAL_FIELD, MODAL_FORM, MODAL_HINT, MODAL_LABEL } from './modalForm'
 
 interface Props {
   initial?: LocalIdentity | null
@@ -35,9 +37,9 @@ export function IdentitySetupModal({ initial, required, onSave, onClose }: Props
       subtitle="Para espacios personales y elegir tu moneda habitual"
       onClose={required ? () => {} : onClose ?? (() => {})}
     >
-      <form className="mt-4 flex flex-col gap-5" onSubmit={submit} noValidate autoComplete="off">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold text-gray-800" htmlFor="identity-name">
+      <form className={MODAL_FORM} onSubmit={submit} noValidate autoComplete="off">
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="identity-name">
             Tu nombre
           </label>
           <input
@@ -51,8 +53,8 @@ export function IdentitySetupModal({ initial, required, onSave, onClose }: Props
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold text-gray-800" htmlFor="identity-email">
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="identity-email">
             Email (opcional)
           </label>
           <input
@@ -72,23 +74,14 @@ export function IdentitySetupModal({ initial, required, onSave, onClose }: Props
           hint="Se usará al crear espacios. Puedes cambiarla por espacio o por gasto."
         />
 
-        <p className="text-sm text-gray-500">
+        <p className={MODAL_HINT}>
           Los espacios personales solo los ves tú en este dispositivo o cuenta.
         </p>
 
-        {!required && onClose ? (
-          <button
-            type="button"
-            className="w-full rounded-xl border border-gray-200 py-3 text-base font-semibold text-gray-700 hover:bg-gray-50"
-            onClick={onClose}
-          >
-            Cancelar
-          </button>
-        ) : null}
-
-        <button type="submit" className={ONBOARDING_SAVE_CLASS}>
-          Guardar
-        </button>
+        <ModalFormActions
+          onCancel={!required && onClose ? onClose : undefined}
+          submitLabel="Guardar"
+        />
       </form>
     </Modal>
   )

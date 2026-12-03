@@ -10,6 +10,7 @@ import {
 } from '../lib/plans'
 import { PricingComparison } from './PricingComparison'
 import { Modal } from './Modal'
+import { ModalFormActions } from './ModalFormActions'
 
 interface Props {
   household: Household | null
@@ -214,11 +215,11 @@ export function PlanScreen({
 
       {message ? <p className="hint plan-message">{message}</p> : null}
 
-      <div className="modal-actions">
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          Listo
-        </button>
-      </div>
+      <ModalFormActions
+        submitLabel="Listo"
+        submitType="button"
+        onPrimaryClick={onClose}
+      />
     </Modal>
   )
 }

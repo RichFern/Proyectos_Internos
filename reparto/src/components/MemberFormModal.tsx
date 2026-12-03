@@ -4,13 +4,21 @@ import type { Member } from '../types'
 import { Modal } from './Modal'
 import { formatMonth, parseAmount } from '../lib/format'
 import { incomeForMonth } from '../lib/members'
+import { ModalFormActions } from './ModalFormActions'
+import {
+  MODAL_CHECKBOX_INPUT,
+  MODAL_CHECKBOX_LABEL,
+  MODAL_FIELD,
+  MODAL_FORM,
+  MODAL_HINT,
+  MODAL_INPUT,
+  MODAL_LABEL,
+} from './modalForm'
 
 interface Props {
   initial?: Member | null
-  /** Mes seleccionado en la UI (YYYY-MM) para override */
   month?: string | null
   intentHint?: string
-  /** Si false, solo se pide el nombre (viajes, salidas…) */
   requiresIncome?: boolean
   peopleLabel?: string
   onClose: () => void
@@ -18,7 +26,6 @@ interface Props {
     name: string
     income: number
     contributionPercent?: number
-    /** amount >= 0 setea override; amount < 0 limpia override del mes */
     monthIncome?: { month: string; amount: number } | null
     incomeVariable?: boolean
   }) => void
@@ -113,10 +120,14 @@ export function MemberFormModal({
       }
       onClose={onClose}
     >
-      <form className="form-grid" onSubmit={submit}>
-        <label className="field">
-          Nombre
+      <form className={MODAL_FORM} onSubmit={submit}>
+        <div className={MODAL_FIELD}>
+          <label className={MODAL_LABEL} htmlFor="member-name">
+            Nombre
+          </label>
           <input
+            id="member-name"
+            className={MODAL_INPUT}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nombre"
@@ -124,14 +135,19 @@ export function MemberFormModal({
             enterKeyHint="next"
             required
           />
-        </label>
+        </div>
+
         {requiresIncome ? (
           <>
-            <label className="field">
-              Ingreso base (meses sin cambio)
+            <div className={MODAL_FIELD}>
+              <label className={MODAL_LABEL} htmlFor="member-income">
+                Ingreso base (meses sin cambio)
+              </label>
               <input
+                id="member-income"
                 type="text"
                 inputMode="numeric"
+                className={MODAL_INPUT}
                 value={income}
                 onChange={(e) => setIncome(e.target.value)}
                 placeholder="850000"
@@ -139,86 +155,95 @@ export function MemberFormModal({
                 enterKeyHint="next"
                 required
               />
-            </label>
-            <label className="field">
-              Porcentaje acordado (opcional)
-              <div className="percent-input">
+            </div>
+
+            <div className={MODAL_FIELD}>
+              <label className={MODAL_LABEL} htmlFor="member-percent">
+                Porcentaje acordado (opcional)
+              </label>
+              <div className="flex items-center gap-2">
                 <input
+                  id="member-percent"
                   type="text"
                   inputMode="decimal"
+                  className={MODAL_INPUT}
                   value={contributionPercent}
                   onChange={(e) => setContributionPercent(e.target.value)}
                   placeholder="Ej. 60"
                   autoComplete="off"
                 />
-                <span>%</span>
+                <span className="text-sm font-medium text-gray-500">%</span>
               </div>
-              <span className="hint">
-                Si los porcentajes de todas las personas suman 100%, reemplazan el
-                reparto por sueldo como regla habitual del espacio.
-              </span>
-            </label>
+              <p className={MODAL_HINT}>
+                Si los porcentajes de todas las personas suman 100%, reemplazan el reparto por
+                sueldo como regla habitual del espacio.
+              </p>
+            </div>
 
-            <label className="check-pill">
+            <label className={MODAL_CHECKBOX_LABEL}>
               <input
                 type="checkbox"
+                className={MODAL_CHECKBOX_INPUT}
                 checked={incomeVariable}
                 onChange={(e) => setIncomeVariable(e.target.checked)}
               />
-              Sueldo variable (confirmar el monto cada mes)
+              <span className="text-sm font-medium text-gray-800">
+                Sueldo variable (confirmar el monto cada mes)
+              </span>
             </label>
 
             {activeMonth ? (
-              <div className="month-income-box">
-                <p className="hint" style={{ marginBottom: '0.5rem' }}>
-                  Mes seleccionado: <strong>{formatMonth(activeMonth)}</strong>
+              <div className="flex flex-col gap-4 rounded-xl border border-gray-100 bg-gray-50 p-4">
+                <p className={MODAL_HINT}>
+                  Mes seleccionado:{' '}
+                  <strong className="text-gray-800">{formatMonth(activeMonth)}</strong>
                 </p>
-                <label className="check-pill">
+                <label className={MODAL_CHECKBOX_LABEL}>
                   <input
                     type="checkbox"
+                    className={MODAL_CHECKBOX_INPUT}
                     checked={useMonthOverride}
                     onChange={(e) => setUseMonthOverride(e.target.checked)}
                   />
-                  Usar otro ingreso solo en este mes
+                  <span className="text-sm font-medium text-gray-800">
+                    Usar otro ingreso solo en este mes
+                  </span>
                 </label>
                 {useMonthOverride ? (
-                  <label className="field" style={{ marginTop: '0.65rem' }}>
-                    Ingreso de este mes
+                  <div className={MODAL_FIELD}>
+                    <label className={MODAL_LABEL} htmlFor="member-month-income">
+                      Ingreso de este mes
+                    </label>
                     <input
+                      id="member-month-income"
                       type="text"
                       inputMode="numeric"
+                      className={MODAL_INPUT}
                       value={monthAmount}
                       onChange={(e) => setMonthAmount(e.target.value)}
                       autoComplete="off"
                       required
                     />
-                  </label>
+                  </div>
                 ) : (
-                  <p className="hint">Se usará el ingreso base para este mes.</p>
+                  <p className={MODAL_HINT}>Se usará el ingreso base para este mes.</p>
                 )}
               </div>
             ) : (
-              <p className="hint">
-                Elige un mes concreto arriba para cargar un sueldo distinto solo ese
-                mes (aguinaldo, cambio de laburo, etc.).
+              <p className={MODAL_HINT}>
+                Elige un mes concreto arriba para cargar un sueldo distinto solo ese mes
+                (aguinaldo, cambio de laburo, etc.).
               </p>
             )}
           </>
         ) : (
-          <p className="hint">
-            No hace falta cargar sueldos. Cada gasto se reparte en partes iguales
-            entre quienes participen.
+          <p className={MODAL_HINT}>
+            No hace falta cargar sueldos. Cada gasto se reparte en partes iguales entre quienes
+            participen.
           </p>
         )}
 
-        <div className="modal-actions">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Cancelar
-          </button>
-          <button type="submit" className="btn btn-primary">
-            Guardar
-          </button>
-        </div>
+        <ModalFormActions onCancel={onClose} submitLabel="Guardar" />
       </form>
     </Modal>
   )

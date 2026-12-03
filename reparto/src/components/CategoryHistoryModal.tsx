@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { Space } from '../types'
 import { Modal } from './Modal'
+import { ModalFormActions } from './ModalFormActions'
 import { categoryMonthHistory } from '../lib/year'
 import { categoryLabel } from '../lib/categories'
 import { formatMoney, formatMonth } from '../lib/format'
@@ -54,11 +55,11 @@ export function CategoryHistoryModal({ space, category, onClose }: Props) {
           ))}
         </div>
       )}
-      <div className="modal-actions">
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          Listo
-        </button>
-      </div>
+      <ModalFormActions
+        submitLabel="Listo"
+        submitType="button"
+        onPrimaryClick={onClose}
+      />
     </Modal>
   )
 }
