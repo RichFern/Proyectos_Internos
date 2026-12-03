@@ -79,16 +79,21 @@ import { COMMON_CURRENCIES, currencyLabel, spaceCurrency } from '../lib/currency
 import { limitsFor, canAccessHistoryMonth } from '../lib/plans'
 import { presetForSpace, spaceIcon } from '../lib/spacePresets'
 import { yearSpend } from '../lib/year'
+import type { LucideIcon } from 'lucide-react'
+import { Scale, User, Wallet } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 const SPACE_ROOT = 'flex min-w-0 flex-col gap-4 pb-24 md:pb-6'
 const SUMMARY_CARD =
-  'flex flex-col gap-2 rounded-xl border border-gray-100 bg-white p-5 shadow-sm'
+  'relative flex flex-col gap-1 overflow-hidden rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md'
+const SUMMARY_AMOUNT =
+  'text-4xl font-extrabold tracking-tight text-gray-900 tabular-nums'
 const SECTION = 'mt-6 flex flex-wrap items-center justify-between gap-2'
 const H2 = 'text-lg font-bold text-gray-900'
 const EMPTY =
   'rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center shadow-sm'
 const CHIP =
-  'inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700'
+  'inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-600'
 const BTN_PRI_SM =
   'rounded-lg bg-gradient-to-r from-coral to-orange px-3 py-1.5 text-sm font-semibold text-white shadow-sm'
 const TOOLBAR_CHIP =
@@ -579,7 +584,7 @@ export function SpaceView({
         <div className="hidden flex-wrap gap-2 md:flex">
           <span className={CHIP}>{KIND_LABELS[space.kind]}</span>
           {space.visibility === 'personal' ? (
-            <span className={`${CHIP} bg-teal/10 text-teal`}>
+            <span className={`${CHIP} border-teal/30 bg-teal/5 text-teal`}>
               <LockedLabel>Personal</LockedLabel>
             </span>
           ) : null}
@@ -688,7 +693,7 @@ export function SpaceView({
       </div>
 
       <nav
-        className="mb-6 flex w-full overflow-x-auto rounded-xl bg-gray-200/50 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mb-8 flex w-full overflow-x-auto rounded-xl bg-gray-100/80 p-1.5 backdrop-blur-sm [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label="Secciones"
       >
         {(
@@ -704,8 +709,8 @@ export function SpaceView({
             type="button"
             className={
               tab === id
-                ? 'flex-1 whitespace-nowrap rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-900 shadow-sm sm:flex-none'
-                : 'flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-gray-600 sm:flex-none'
+                ? 'flex-1 whitespace-nowrap rounded-lg bg-white px-6 py-2 text-sm font-bold text-gray-900 shadow-sm transition-all sm:flex-none'
+                : 'flex-1 whitespace-nowrap rounded-lg px-6 py-2 text-sm font-medium text-gray-600 transition-all hover:text-gray-800 sm:flex-none'
             }
             onClick={() => setTab(id)}
           >
@@ -718,39 +723,44 @@ export function SpaceView({
         {tab === 'resumen' ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className={SUMMARY_CARD}>
-                <p className="text-sm font-medium text-gray-500">Gasto total del mes</p>
-                <p className="text-3xl font-bold tabular-nums text-gray-900">{money(spent)}</p>
-                <p className="text-sm text-gray-500">{monthLabel}</p>
-              </div>
-              <div className={SUMMARY_CARD}>
-                <p className="text-sm font-medium text-gray-500">Tu gasto acumulado</p>
-                <p className="text-3xl font-bold tabular-nums text-gray-900">
-                  {myStats ? money(myStats.share) : '—'}
-                </p>
-                <p className="text-sm text-gray-500">
-                  {myMember
+              <FintechSummaryCard
+                label="Gasto total del mes"
+                icon={Wallet}
+                amount={money(spent)}
+                meta={monthLabel}
+              />
+              <FintechSummaryCard
+                label="Tu gasto acumulado"
+                icon={User}
+                amount={myStats ? money(myStats.share) : '—'}
+                meta={
+                  myMember
                     ? `${myMember.name} · te corresponde este mes`
-                    : 'Vincula tu usuario a una persona del espacio'}
-                </p>
-              </div>
+                    : 'Vincula tu usuario a una persona del espacio'
+                }
+              />
               <div className={`${SUMMARY_CARD} sm:col-span-2 lg:col-span-1`}>
+                <Scale
+                  className="pointer-events-none absolute right-3 top-3 h-10 w-10 text-gray-200"
+                  strokeWidth={1.25}
+                  aria-hidden
+                />
                 <p className="text-sm font-medium text-gray-500">Saldo final</p>
                 {settlements.length === 0 ? (
                   <>
-                    <p className="text-3xl font-bold text-teal">A mano</p>
+                    <span className={`${SUMMARY_AMOUNT} text-teal`}>A mano</span>
                     <p className="text-sm text-gray-500">Nadie debe dinero este período</p>
                   </>
                 ) : (
                   <>
-                    <p className="text-xl font-bold text-gray-900">
+                    <span className="text-2xl font-extrabold tracking-tight text-gray-900">
                       {settlements[0].fromName} → {settlements[0].toName}
-                    </p>
-                    <p className="text-sm text-gray-500">
+                    </span>
+                    <span className={SUMMARY_AMOUNT}>
                       {money(settlements[0].amount, true)}
-                      {settlements.length > 1
-                        ? ` · +${settlements.length - 1} más`
-                        : ''}
+                    </span>
+                    <p className="text-sm text-gray-500">
+                      {settlements.length > 1 ? `+${settlements.length - 1} transferencia(s) más` : ''}
                     </p>
                   </>
                 )}
@@ -1331,27 +1341,23 @@ export function SpaceView({
                     <div className="grid gap-4 sm:grid-cols-3">
                       <div className={SUMMARY_CARD}>
                         <p className="text-sm text-gray-500">Pagó</p>
-                        <p className="text-3xl font-bold tabular-nums text-gray-900">
-                          {money(person.paid)}
-                        </p>
+                        <span className={SUMMARY_AMOUNT}>{money(person.paid)}</span>
                       </div>
                       <div className={SUMMARY_CARD}>
                         <p className="text-sm text-gray-500">Le corresponde</p>
-                        <p className="text-3xl font-bold tabular-nums text-gray-900">
-                          {money(person.share)}
-                        </p>
+                        <span className={SUMMARY_AMOUNT}>{money(person.share)}</span>
                       </div>
                       <div className={SUMMARY_CARD}>
                         <p className="text-sm text-gray-500">Neto</p>
-                        <p
-                          className={`text-3xl font-bold tabular-nums ${
+                        <span
+                          className={`${SUMMARY_AMOUNT} ${
                             person.net >= 0 ? 'text-teal' : 'text-rose'
                           }`}
                         >
                           {person.net >= 0
                             ? `+${money(person.net)}`
                             : money(person.net)}
-                        </p>
+                        </span>
                       </div>
                     </div>
 
@@ -1855,6 +1861,33 @@ export function SpaceView({
           </div>
         </Modal>
       ) : null}
+    </div>
+  )
+}
+
+function FintechSummaryCard({
+  label,
+  icon: Icon,
+  amount,
+  meta,
+  amountClassName,
+}: {
+  label: string
+  icon: LucideIcon
+  amount: ReactNode
+  meta?: ReactNode
+  amountClassName?: string
+}) {
+  return (
+    <div className={SUMMARY_CARD}>
+      <Icon
+        className="pointer-events-none absolute right-3 top-3 h-10 w-10 text-gray-200"
+        strokeWidth={1.25}
+        aria-hidden
+      />
+      <p className="text-sm font-medium text-gray-500">{label}</p>
+      <span className={amountClassName ?? SUMMARY_AMOUNT}>{amount}</span>
+      {meta ? <p className="text-sm text-gray-500">{meta}</p> : null}
     </div>
   )
 }
