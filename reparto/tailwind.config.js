@@ -16,6 +16,11 @@ export default {
         },
         orange: {
           DEFAULT: '#FFA500',
+          500: '#FFA500',
+        },
+        naranja: {
+          DEFAULT: '#FFA500',
+          500: '#FFA500',
         },
         green: {
           DEFAULT: '#3CB371',

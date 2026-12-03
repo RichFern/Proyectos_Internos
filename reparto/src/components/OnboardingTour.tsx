@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { completeTour, isTourCompleted } from '../lib/onboarding'
+import { MODAL_BTN_PRIMARY } from './modalForm'
+
+const tourBtnSecondary =
+  'rounded-xl bg-gray-800 px-4 py-2 text-sm font-medium text-gray-200 hover:bg-gray-700'
 
 const STEPS = [
   {
@@ -39,15 +43,6 @@ export function OnboardingTour({ ready }: Props) {
     return () => window.clearTimeout(timer)
   }, [ready])
 
-  useEffect(() => {
-    if (!visible) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previous
-    }
-  }, [visible])
-
   if (!visible) return null
 
   const current = STEPS[step]
@@ -60,44 +55,50 @@ export function OnboardingTour({ ready }: Props) {
 
   return createPortal(
     <div
-      className="tour-overlay"
+      className="pointer-events-auto fixed bottom-20 left-4 z-50 max-w-[min(22rem,calc(100vw-2rem))] rounded-xl bg-gray-900 p-4 text-white shadow-2xl md:bottom-6 md:left-6"
       role="dialog"
-      aria-modal="true"
+      aria-live="polite"
       aria-label="Recorrido inicial"
     >
-      <div className="tour-card">
-        <p className="tour-step">
-          Paso {step + 1} de {STEPS.length}
-        </p>
-        <h2>{current.title}</h2>
-        <p className="tour-body">{current.body}</p>
-        <div className="tour-actions">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={finish}>
-            Saltar
+      <button
+        type="button"
+        className="absolute right-2 top-2 rounded-lg px-2 py-1 text-xs text-gray-400 hover:bg-gray-800 hover:text-white"
+        onClick={finish}
+        aria-label="Cerrar recorrido"
+      >
+        ×
+      </button>
+      <p className="text-xs font-medium text-gray-400">
+        Paso {step + 1} de {STEPS.length}
+      </p>
+      <h2 className="mt-1 text-base font-bold">{current.title}</h2>
+      <p className="mt-2 text-sm leading-relaxed text-gray-200">{current.body}</p>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" className={tourBtnSecondary} onClick={finish}>
+          Saltar
+        </button>
+        {step > 0 ? (
+          <button
+            type="button"
+            className={tourBtnSecondary}
+            onClick={() => setStep((value) => value - 1)}
+          >
+            Anterior
           </button>
-          {step > 0 ? (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setStep((value) => value - 1)}
-            >
-              Anterior
-            </button>
-          ) : null}
-          {last ? (
-            <button type="button" className="btn btn-primary btn-sm" onClick={finish}>
-              Empezar
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => setStep((value) => value + 1)}
-            >
-              Siguiente
-            </button>
-          )}
-        </div>
+        ) : null}
+        {last ? (
+          <button type="button" className={MODAL_BTN_PRIMARY} onClick={finish}>
+            Empezar
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={MODAL_BTN_PRIMARY}
+            onClick={() => setStep((value) => value + 1)}
+          >
+            Siguiente
+          </button>
+        )}
       </div>
     </div>,
     document.body,

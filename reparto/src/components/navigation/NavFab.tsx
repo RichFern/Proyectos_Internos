@@ -29,7 +29,7 @@ export function NavFab({ onClick, variant, label = 'Añadir gasto' }: Props) {
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="relative -mt-7 flex h-[3.65rem] w-[3.65rem] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-coral via-orange to-coral text-white shadow-[0_14px_32px_rgba(255,127,80,0.55)] ring-4 ring-paper transition-transform duration-200 ease-brand active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+      className="relative -mt-7 flex h-[3.65rem] w-[3.65rem] shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-coral-500 to-naranja-500 text-white shadow-lg ring-4 ring-white transition-transform duration-200 ease-brand active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
     >
       <Plus size={30} strokeWidth={2.75} aria-hidden />
     </button>

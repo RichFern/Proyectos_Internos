@@ -63,12 +63,12 @@ captureJoinFromWindow(
 
 /** Shell global: pantalla completa, sidebar desktop + dock móvil. */
 const ROOT_APP_CLASS =
-  'flex min-h-screen flex-col bg-gray-50 font-body text-ink antialiased md:flex-row'
+  'min-h-screen bg-gray-50 flex flex-col font-body text-ink antialiased md:flex-row'
 
 const MAIN_COLUMN_CLASS = 'flex min-h-0 min-w-0 flex-1 flex-col'
 
 const MAIN_INNER_CLASS =
-  'mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col px-4 pt-4 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-6'
+  'mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col px-4 pt-4'
 
 const APP_LOADING_SHELL_CLASS =
   'flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4'
@@ -515,7 +515,6 @@ export default function App() {
           </button>
         </div>
       ) : null}
-      <OnboardingTour ready={store.ready} />
       <header className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <BrandLogo size="md" showWordmark onHomeClick={goHome} />
@@ -558,7 +557,7 @@ export default function App() {
         </button>
       </header>
 
-        <main className="min-h-0 min-w-0 flex-1 pb-2">
+        <main className="min-h-0 min-w-0 flex-1 pb-24 md:pb-6">
           {showMobileSpaceBack ? (
             <button
               type="button"
@@ -846,6 +845,8 @@ export default function App() {
         onSelect={navigateMain}
         onAddExpense={handleGlobalAddExpense}
       />
+
+      <OnboardingTour ready={store.ready} />
 
       {quickExpenseOpen ? (
         <QuickExpenseModal
