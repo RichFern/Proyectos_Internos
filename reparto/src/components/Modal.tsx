@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { AppIcon } from './AppIcon'
+import { X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import type { PointerEvent, ReactNode } from 'react'
 
@@ -75,7 +75,7 @@ export function Modal({ title, subtitle, onClose, children, wide = false }: Moda
 
   return createPortal(
     <div
-      className="modal-backdrop"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-4"
       role="presentation"
       onPointerDown={(event) => {
         pointerStart.current =
@@ -89,7 +89,9 @@ export function Modal({ title, subtitle, onClose, children, wide = false }: Moda
       }}
     >
       <div
-        className={`modal${wide ? ' modal-wide' : ''}`}
+        className={`relative flex max-h-[min(92dvh,52rem)] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${
+          wide ? 'max-w-2xl' : 'max-w-lg'
+        }`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -98,17 +100,21 @@ export function Modal({ title, subtitle, onClose, children, wide = false }: Moda
       >
         <button
           type="button"
-          className="modal-close"
+          className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100"
           aria-label="Cerrar"
           onClick={() => onCloseRef.current()}
         >
-          <AppIcon name="x" size={22} className="ui-icon modal-close-icon" />
+          <X size={22} aria-hidden />
         </button>
-        <div className="modal-head">
-          <h2 id={titleId}>{title}</h2>
-          {subtitle ? <p className="modal-sub">{subtitle}</p> : null}
+        <div className="shrink-0 border-b border-gray-100 px-6 pb-4 pt-6 pr-14">
+          <h2 id={titleId} className="text-lg font-bold tracking-tight text-gray-900">
+            {title}
+          </h2>
+          {subtitle ? <p className="mt-1 text-sm text-gray-500">{subtitle}</p> : null}
         </div>
-        <div className="modal-body">{children}</div>
+        <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6 py-5 pb-6">
+          {children}
+        </div>
       </div>
     </div>,
     document.body,

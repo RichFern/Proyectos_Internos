@@ -11,6 +11,9 @@ const MONTH_VALUES = Array.from({ length: 12 }, (_, index) =>
   String(index + 1).padStart(2, '0'),
 )
 
+const fieldInputCls =
+  'w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-base text-gray-900 outline-none focus:border-teal focus:ring-2 focus:ring-teal/20'
+
 function parseYearMonth(value: string): { year: number; month: string } {
   const [yearRaw, monthRaw] = value.split('-')
   const year = Number(yearRaw)
@@ -51,11 +54,11 @@ export function MonthPickerField({
   }
 
   return (
-    <label className="field month-picker-field">
-      {label}
-      <div className="month-picker-row">
+    <label className="block">
+      <span className="block text-sm font-semibold text-gray-800">{label}</span>
+      <div className="mt-1.5 flex gap-2">
         <select
-          className="month-picker-month"
+          className={`${fieldInputCls} flex-1`}
           value={month}
           aria-label={`${label}: mes`}
           onChange={(event) => emit(year, event.target.value)}
@@ -67,7 +70,7 @@ export function MonthPickerField({
           ))}
         </select>
         <select
-          className="month-picker-year"
+          className={`${fieldInputCls} w-24 shrink-0`}
           value={year}
           aria-label={`${label}: año`}
           onChange={(event) => emit(Number(event.target.value), month)}

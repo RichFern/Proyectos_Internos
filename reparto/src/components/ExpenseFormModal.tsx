@@ -26,6 +26,24 @@ import { COMMON_CURRENCIES } from '../lib/currency'
 import { Modal } from './Modal'
 import { MonthPickerField } from './MonthPickerField'
 
+const labelCls = 'block text-sm font-semibold text-gray-800'
+const fieldInputCls =
+  'mt-1.5 w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-base text-gray-900 outline-none focus:border-teal focus:ring-2 focus:ring-teal/20'
+const amountInputCls =
+  'w-full border-0 bg-transparent py-4 text-center text-4xl font-bold text-gray-900 caret-coral outline-none placeholder:text-gray-300'
+const hintCls = 'text-sm text-gray-500'
+const checkPillCls =
+  'inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-800 has-[:checked]:border-teal has-[:checked]:bg-teal/10'
+const formRowCls = 'grid gap-4 sm:grid-cols-2'
+const btnPrimaryCls =
+  'w-full rounded-lg bg-gradient-to-r from-coral to-orange py-3 text-base font-bold text-white shadow-md transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40'
+const btnGhostCls =
+  'w-full rounded-lg border border-gray-200 py-3 text-base font-semibold text-gray-700 hover:bg-gray-50'
+const btnGhostSmCls =
+  'rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-semibold text-gray-600 hover:bg-gray-50'
+const btnSecondarySmCls =
+  'shrink-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50'
+
 export type ExpenseSaveOptions = {
   saveAsTemplate: boolean
   receipt?: Blob | 'remove'
@@ -399,10 +417,30 @@ export function ExpenseFormModal({
       subtitle={titles[mode].subtitle}
       onClose={onClose}
     >
-      <form className="form-grid" onSubmit={submit}>
-        <label className="field">
-          Descripción
+      <form className="flex flex-col gap-5" onSubmit={submit}>
+        <div className="-mx-1 rounded-xl bg-gray-50 px-1 py-1">
+          <label className="block text-center">
+            <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              {asInstallment ? 'Monto de cada cuota (opcional)' : 'Monto'}
+            </span>
+            <input
+              type="text"
+              inputMode="decimal"
+              enterKeyHint="done"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              autoComplete="off"
+              placeholder="0"
+              required={!asInstallment}
+              className={amountInputCls}
+            />
+          </label>
+        </div>
+
+        <label className="block">
+          <span className={labelCls}>Descripción</span>
           <input
+            className={fieldInputCls}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Ej. Luz, supermercado, combustible"
@@ -411,43 +449,30 @@ export function ExpenseFormModal({
             required
           />
         </label>
-        {memoryHint ? <p className="hint memory-hint">{memoryHint}</p> : null}
+        {memoryHint ? <p className={hintCls}>{memoryHint}</p> : null}
 
-        <div className="form-row">
-          <label className="field">
-            {asInstallment ? 'Monto de cada cuota (opcional)' : 'Monto'}
-            <input
-              type="text"
-              inputMode="decimal"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              autoComplete="off"
-              enterKeyHint="next"
-              required={!asInstallment}
-            />
-          </label>
-          <label className="field">
-            Quién pagó
-            <select
-              value={paidById}
-              onChange={(e) => {
-                const id = e.target.value
-                setPaidById(id)
-                if (shareMode === 'personal') setParticipantIds([id])
-              }}
-              required
-            >
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <label className="block">
+          <span className={labelCls}>Quién pagó</span>
+          <select
+            className={fieldInputCls}
+            value={paidById}
+            onChange={(e) => {
+              const id = e.target.value
+              setPaidById(id)
+              if (shareMode === 'personal') setParticipantIds([id])
+            }}
+            required
+          >
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
 
         {!allowExpenseSplit ? (
-          <p className="hint">
+          <p className={hintCls}>
             Plan Básico: este gasto se registra al 100% para ti, sin reparto.
           </p>
         ) : (
@@ -462,9 +487,10 @@ export function ExpenseFormModal({
               toggleParticipant={toggleParticipant}
             />
             {shareMode !== 'personal' ? (
-              <label className="field">
-                Cómo se reparte
+              <label className="block">
+                <span className={labelCls}>Cómo se reparte</span>
                 <select
+                  className={fieldInputCls}
                   value={splitMode}
                   onChange={(e) => setSplitMode(e.target.value as SplitMode)}
                 >
@@ -481,22 +507,29 @@ export function ExpenseFormModal({
               </label>
             ) : null}
             {shareMode !== 'personal' && splitMode === 'custom' ? (
-              <div className="custom-shares">
-                <div className="section-head">
-                  <h3>Porcentaje que aporta cada uno</h3>
+              <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-gray-50/80 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-gray-900">
+                    Porcentaje que aporta cada uno
+                  </h3>
                   <span
-                    className={`chip${Math.abs(customTotal - 100) < 0.01 ? ' valid' : ''}`}
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      Math.abs(customTotal - 100) < 0.01
+                        ? 'bg-teal/15 text-teal'
+                        : 'bg-rose/15 text-rose'
+                    }`}
                   >
                     {customTotal}% de 100%
                   </span>
                 </div>
-                <div className="custom-share-grid">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {customParticipants.map((member) => (
-                    <label className="field" key={member.id}>
-                      {member.name}
-                      <div className="percent-input">
+                    <label className="block" key={member.id}>
+                      <span className={labelCls}>{member.name}</span>
+                      <div className="mt-1.5 flex items-center gap-2">
                         <input
                           type="number"
+                          className={fieldInputCls}
                           min={0}
                           max={100}
                           step={0.1}
@@ -509,13 +542,13 @@ export function ExpenseFormModal({
                           }
                           required
                         />
-                        <span>%</span>
+                        <span className="text-sm font-semibold text-gray-500">%</span>
                       </div>
                     </label>
                   ))}
                 </div>
                 {Math.abs(customTotal - 100) > 0.01 ? (
-                  <p className="form-error">
+                  <p className="text-sm font-medium text-rose">
                     Los porcentajes deben sumar exactamente 100%.
                   </p>
                 ) : null}
@@ -524,10 +557,11 @@ export function ExpenseFormModal({
           </>
         )}
 
-        <div className="form-row">
-          <label className="field">
-            Categoría
+        <div className={formRowCls}>
+          <label className="block">
+            <span className={labelCls}>Categoría</span>
             <select
+              className={fieldInputCls}
               value={category}
               onChange={(e) => {
                 setCategoryTouched(true)
@@ -541,9 +575,10 @@ export function ExpenseFormModal({
               ))}
             </select>
           </label>
-          <label className="field">
-            Medio de pago
+          <label className="block">
+            <span className={labelCls}>Medio de pago</span>
             <select
+              className={fieldInputCls}
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
             >
@@ -556,9 +591,10 @@ export function ExpenseFormModal({
             </select>
           </label>
           {allowMulticurrency ? (
-            <label className="field">
-              Moneda del gasto
+            <label className="block sm:col-span-2">
+              <span className={labelCls}>Moneda del gasto</span>
               <select
+                className={fieldInputCls}
                 value={expenseCurrencyCode}
                 onChange={(event) => setExpenseCurrencyCode(event.target.value)}
               >
@@ -572,9 +608,10 @@ export function ExpenseFormModal({
           ) : null}
         </div>
         {paymentMethod === OTHER_PAYMENT_METHOD ? (
-          <label className="field">
-            Nombre del medio
+          <label className="block">
+            <span className={labelCls}>Nombre del medio</span>
             <input
+              className={fieldInputCls}
               value={customPayment}
               onChange={(e) => setCustomPayment(e.target.value)}
               placeholder="Ej. Mercado Pago"
@@ -583,8 +620,8 @@ export function ExpenseFormModal({
         ) : null}
 
         {isCredit && !editing && allowInstallments ? (
-          <div className="credit-options form-grid">
-            <label className="check-pill">
+          <div className="flex flex-col gap-4 rounded-xl border border-gray-200 p-4">
+            <label className={checkPillCls}>
               <input
                 type="checkbox"
                 checked={asInstallment}
@@ -593,11 +630,12 @@ export function ExpenseFormModal({
               Pagar en cuotas
             </label>
             {asInstallment ? (
-              <div className="form-row">
-                <label className="field">
-                  Monto total
+              <div className={formRowCls}>
+                <label className="block">
+                  <span className={labelCls}>Monto total</span>
                   <input
                     type="number"
+                    className={fieldInputCls}
                     min={1}
                     step={1}
                     value={installmentTotal}
@@ -606,10 +644,11 @@ export function ExpenseFormModal({
                     required
                   />
                 </label>
-                <label className="field">
-                  Cantidad de cuotas
+                <label className="block">
+                  <span className={labelCls}>Cantidad de cuotas</span>
                   <input
                     type="number"
+                    className={fieldInputCls}
                     min={2}
                     max={48}
                     step={1}
@@ -620,9 +659,12 @@ export function ExpenseFormModal({
                 </label>
               </div>
             ) : null}
-            <fieldset className="charge-timing">
-              <legend>Cargo en el estado de cuenta</legend>
-              <label className="check-pill">
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-semibold text-gray-800">
+                Cargo en el estado de cuenta
+              </legend>
+              <div className="flex flex-wrap gap-2">
+              <label className={checkPillCls}>
                 <input
                   type="radio"
                   name="creditChargeTiming"
@@ -631,7 +673,7 @@ export function ExpenseFormModal({
                 />
                 Este mes
               </label>
-              <label className="check-pill">
+              <label className={checkPillCls}>
                 <input
                   type="radio"
                   name="creditChargeTiming"
@@ -640,14 +682,16 @@ export function ExpenseFormModal({
                 />
                 Mes siguiente
               </label>
+              </div>
             </fieldset>
           </div>
         ) : null}
 
-        <label className="field">
-          Foto del ticket
+        <label className="block">
+          <span className={labelCls}>Foto del ticket</span>
           <input
             type="file"
+            className="mt-1.5 block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal/10 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-teal"
             accept="image/*"
             capture="environment"
             disabled={!allowReceiptScan}
@@ -666,15 +710,21 @@ export function ExpenseFormModal({
             }}
           />
           {!allowReceiptScan ? (
-            <span className="hint">Escaneo de comprobantes — disponible en Premium.</span>
+            <span className={`${hintCls} mt-1 block`}>
+              Escaneo de comprobantes — disponible en Premium.
+            </span>
           ) : null}
         </label>
         {receiptPreview && !removeReceipt ? (
-          <div className="receipt-preview">
-            <img src={receiptPreview} alt="Ticket" />
+          <div className="flex flex-col gap-2">
+            <img
+              src={receiptPreview}
+              alt="Ticket"
+              className="max-h-48 w-full rounded-lg border border-gray-200 object-contain"
+            />
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
+              className={btnGhostSmCls}
               onClick={() => {
                 setReceiptBlob(null)
                 setRemoveReceipt(true)
@@ -686,7 +736,7 @@ export function ExpenseFormModal({
         ) : null}
 
         <details
-          className="more-options"
+          className="rounded-xl border border-gray-200 bg-gray-50/60 p-3"
           open={
             asInstallment ||
             saveAsTemplate ||
@@ -697,20 +747,23 @@ export function ExpenseFormModal({
             accountingMonth !== monthKey(date)
           }
         >
-          <summary>Más opciones</summary>
-          <div className="form-grid" style={{ marginTop: '0.2rem' }}>
+          <summary className="cursor-pointer text-sm font-semibold text-gray-800">
+            Más opciones
+          </summary>
+          <div className="mt-3 flex flex-col gap-4">
             {onAddCategory ? (
-              <label className="field">
-                Nueva categoría
-                <div className="inline-control">
+              <label className="block">
+                <span className={labelCls}>Nueva categoría</span>
+                <div className="mt-1.5 flex gap-2">
                   <input
+                    className={fieldInputCls}
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value)}
                     placeholder="Ej. Farmacia"
                   />
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className={btnSecondarySmCls}
                     onClick={() => {
                       const id = onAddCategory(newCategory)
                       if (id) {
@@ -726,11 +779,12 @@ export function ExpenseFormModal({
               </label>
             ) : null}
 
-            <div className="form-row">
-              <label className="field">
-                Fecha de transacción
+            <div className={formRowCls}>
+              <label className="block">
+                <span className={labelCls}>Fecha de transacción</span>
                 <input
                   type="date"
+                  className={fieldInputCls}
                   value={date}
                   onChange={(e) => {
                     const next = e.target.value
@@ -747,20 +801,22 @@ export function ExpenseFormModal({
                 onChange={setAccountingMonth}
               />
             </div>
-            <p className="hint">
-            Si el pago cae a fin de mes y corresponde al siguiente, cambia solo el mes contable.
-          </p>
+            <p className={hintCls}>
+              Si el pago cae a fin de mes y corresponde al siguiente, cambia solo el mes
+              contable.
+            </p>
 
-            <label className="field">
-              Vencimiento (opcional)
+            <label className="block">
+              <span className={labelCls}>Vencimiento (opcional)</span>
               <input
                 type="date"
+                className={fieldInputCls}
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
               />
             </label>
 
-            <label className="check-pill">
+            <label className={checkPillCls}>
               <input
                 type="checkbox"
                 checked={provisional}
@@ -770,9 +826,10 @@ export function ExpenseFormModal({
             </label>
 
             {editing && spaces.length > 1 ? (
-              <label className="field">
-                Mover a otro espacio
+              <label className="block">
+                <span className={labelCls}>Mover a otro espacio</span>
                 <select
+                  className={fieldInputCls}
                   value={moveToSpaceId}
                   onChange={(e) => setMoveToSpaceId(e.target.value)}
                 >
@@ -785,9 +842,10 @@ export function ExpenseFormModal({
               </label>
             ) : null}
 
-            <label className="field">
-              Notas
+            <label className="block">
+              <span className={labelCls}>Notas</span>
               <textarea
+                className={`${fieldInputCls} min-h-[5rem] resize-y`}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Ticket, motivo…"
@@ -795,7 +853,7 @@ export function ExpenseFormModal({
             </label>
 
             {!asInstallment ? (
-              <label className="check-pill">
+              <label className={checkPillCls}>
                 <input
                   type="checkbox"
                   checked={saveAsTemplate}
@@ -809,12 +867,12 @@ export function ExpenseFormModal({
           </div>
         </details>
 
-        <div className="modal-actions">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Cancelar
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={!canSubmit}>
+        <div className="-mx-6 -mb-6 flex flex-col gap-3 border-t border-gray-100 bg-white px-6 py-4 pt-5">
+          <button type="submit" className={btnPrimaryCls} disabled={!canSubmit}>
             {asInstallment && !editing ? 'Crear cuotas' : 'Guardar gasto'}
+          </button>
+          <button type="button" className={btnGhostCls} onClick={onClose}>
+            Cancelar
           </button>
         </div>
       </form>
@@ -840,12 +898,10 @@ function ShareFields({
   toggleParticipant: (id: string) => void
 }) {
   return (
-    <div>
-      <label className="field" style={{ marginBottom: '0.5rem' }}>
-        ¿Quiénes lo comparten?
-      </label>
-      <div className="check-list">
-        <label className="check-pill">
+    <div className="space-y-3">
+      <p className={labelCls}>¿Quiénes lo comparten?</p>
+      <div className="flex flex-wrap gap-2">
+        <label className={checkPillCls}>
           <input
             type="radio"
             name="shareMode"
@@ -854,7 +910,7 @@ function ShareFields({
           />
           Todos
         </label>
-        <label className="check-pill">
+        <label className={checkPillCls}>
           <input
             type="radio"
             name="shareMode"
@@ -866,7 +922,7 @@ function ShareFields({
           />
           Solo quien pagó
         </label>
-        <label className="check-pill">
+        <label className={checkPillCls}>
           <input
             type="radio"
             name="shareMode"
@@ -877,9 +933,9 @@ function ShareFields({
         </label>
       </div>
       {shareMode === 'custom' ? (
-        <div className="check-list" style={{ marginTop: '0.55rem' }}>
+        <div className="flex flex-wrap gap-2">
           {members.map((m) => (
-            <label key={m.id} className="check-pill">
+            <label key={m.id} className={checkPillCls}>
               <input
                 type="checkbox"
                 checked={participantIds.includes(m.id)}
