@@ -27,8 +27,9 @@ import { Modal } from './Modal'
 import { MonthPickerField } from './MonthPickerField'
 import { ModalFormActions } from './ModalFormActions'
 import {
+  BANK_AMOUNT_INPUT,
+  BANK_FORM,
   MODAL_CHECKBOX_LABEL,
-  MODAL_FORM,
   MODAL_HINT,
   MODAL_INPUT,
   MODAL_LABEL,
@@ -36,8 +37,7 @@ import {
 
 const labelCls = MODAL_LABEL
 const fieldInputCls = MODAL_INPUT
-const amountInputCls =
-  'w-full border-0 bg-transparent py-4 text-center text-4xl font-bold text-gray-900 caret-coral outline-none placeholder:text-gray-300'
+const amountInputCls = BANK_AMOUNT_INPUT
 const hintCls = MODAL_HINT
 const checkPillCls = MODAL_CHECKBOX_LABEL
 const formRowCls = 'grid gap-4 sm:grid-cols-2'
@@ -418,26 +418,25 @@ export function ExpenseFormModal({
       title={titles[mode].title}
       subtitle={titles[mode].subtitle}
       onClose={onClose}
+      banking
     >
-      <form className={MODAL_FORM} onSubmit={submit}>
-        <div className="-mx-1 rounded-xl bg-gray-50 px-1 py-1">
-          <label className="block text-center">
-            <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              {asInstallment ? 'Monto de cada cuota (opcional)' : 'Monto'}
-            </span>
-            <input
-              type="text"
-              inputMode="decimal"
-              enterKeyHint="done"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              autoComplete="off"
-              placeholder="0"
-              required={!asInstallment}
-              className={amountInputCls}
-            />
-          </label>
-        </div>
+      <form className={BANK_FORM} onSubmit={submit}>
+        <label className="block text-center">
+          <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+            {asInstallment ? 'Monto de cada cuota (opcional)' : 'Monto'}
+          </span>
+          <input
+            type="text"
+            inputMode="decimal"
+            enterKeyHint="done"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            autoComplete="off"
+            placeholder="0"
+            required={!asInstallment}
+            className={amountInputCls}
+          />
+        </label>
 
         <label className="block">
           <span className={labelCls}>Descripción</span>
@@ -870,6 +869,7 @@ export function ExpenseFormModal({
         </details>
 
         <ModalFormActions
+          banking
           onCancel={onClose}
           submitLabel={asInstallment && !editing ? 'Crear cuotas' : 'Guardar gasto'}
           submitDisabled={!canSubmit}

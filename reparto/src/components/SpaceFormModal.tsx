@@ -18,8 +18,8 @@ import {
   MODAL_BTN_PRIMARY,
   MODAL_CHECKBOX_INPUT,
   MODAL_CHECKBOX_LABEL,
+  BANK_FORM,
   MODAL_FIELD,
-  MODAL_FORM,
   MODAL_HINT,
   MODAL_INPUT,
   MODAL_LABEL,
@@ -144,8 +144,9 @@ export function SpaceFormModal({
             : 'Elige icono, moneda y tipo de espacio'
       }
       onClose={onClose}
+      banking
     >
-      <form className={MODAL_FORM} onSubmit={submit}>
+      <form className={BANK_FORM} onSubmit={submit}>
         <div className={MODAL_FIELD}>
           <label className={MODAL_LABEL} htmlFor="space-form-name">
             Nombre
@@ -289,6 +290,7 @@ export function SpaceFormModal({
         ) : null}
 
         <ModalFormActions
+          banking
           onCancel={onClose}
           submitLabel={isFolder ? 'Crear carpeta' : 'Crear espacio'}
         />

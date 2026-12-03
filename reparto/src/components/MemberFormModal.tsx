@@ -8,8 +8,8 @@ import { ModalFormActions } from './ModalFormActions'
 import {
   MODAL_CHECKBOX_INPUT,
   MODAL_CHECKBOX_LABEL,
+  BANK_FORM,
   MODAL_FIELD,
-  MODAL_FORM,
   MODAL_HINT,
   MODAL_INPUT,
   MODAL_LABEL,
@@ -119,8 +119,9 @@ export function MemberFormModal({
           : 'Solo el nombre. El reparto será en partes iguales (50/50).')
       }
       onClose={onClose}
+      banking
     >
-      <form className={MODAL_FORM} onSubmit={submit}>
+      <form className={BANK_FORM} onSubmit={submit}>
         <div className={MODAL_FIELD}>
           <label className={MODAL_LABEL} htmlFor="member-name">
             Nombre
@@ -243,7 +244,7 @@ export function MemberFormModal({
           </p>
         )}
 
-        <ModalFormActions onCancel={onClose} submitLabel="Guardar" />
+        <ModalFormActions banking onCancel={onClose} submitLabel="Guardar" />
       </form>
     </Modal>
   )

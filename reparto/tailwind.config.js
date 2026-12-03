@@ -7,6 +7,7 @@ export default {
         teal: {
           DEFAULT: '#008080',
           deep: '#006666',
+          500: '#008080',
         },
         coral: {
           DEFAULT: '#FF7F50',
