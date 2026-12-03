@@ -19,6 +19,9 @@ interface Props {
   emptyTitle: string
 }
 
+const chipCls =
+  'inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-gray-600'
+
 export function ExpenseCartola({
   expenses,
   members,
@@ -32,9 +35,11 @@ export function ExpenseCartola({
 }: Props) {
   if (!expenses.length) {
     return (
-      <div className="empty">
-        <h3>{emptyTitle}</h3>
-        <p>La cartola muestra fecha, categoría, quién pagó y cómo se reparte.</p>
+      <div className="rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center shadow-sm">
+        <h3 className="text-base font-semibold text-gray-900">{emptyTitle}</h3>
+        <p className="mt-2 text-sm text-gray-500">
+          La cartola muestra fecha, categoría, quién pagó y cómo se reparte.
+        </p>
       </div>
     )
   }
@@ -43,148 +48,113 @@ export function ExpenseCartola({
   const currency = expenseCurrency(expenses[0], space)
 
   return (
-    <div className="cartola-wrap">
-      <div className="cartola-scroll">
-        <table className="cartola">
-          <colgroup>
-            <col className="col-date" />
-            <col className="col-desc" />
-            <col className="col-category" />
-            <col className="col-payer" />
-            <col className="col-split" />
-            <col className="col-amount" />
-            <col className="col-actions" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col">Descripción</th>
-              <th scope="col" className="cartola-category-col">
-                Categoría
-              </th>
-              <th scope="col">Pagó</th>
-              <th scope="col">Reparto</th>
-              <th scope="col" className="cartola-num">
-                Monto
-              </th>
-              <th scope="col" className="cartola-actions-col">
-                <span className="sr-only">Acciones</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {expenses.map((expense) => {
-              const badge = splitBadge(expense)
-              const payer = members.find((member) => member.id === expense.paidById)
-              const rowCurrency = expenseCurrency(expense, space)
-              const hasBreakdown = Boolean(splitBreakdownEntries(expense, members))
-              return (
-                <tr
-                  key={expense.id}
-                  className={`cartola-row${expense.provisional ? ' provisional' : ''}`}
-                >
-                  <td data-label="Fecha">
-                    <span className="cartola-date">{formatDate(expense.date)}</span>
-                    {expense.accountingMonth &&
-                    expense.accountingMonth !== expense.date.slice(0, 7) ? (
-                      <span className="cartola-sub">
-                        Mes {formatMonth(expense.accountingMonth)}
-                      </span>
-                    ) : null}
-                  </td>
-                  <td data-label="Descripción" className="cartola-desc-cell">
-                    <div className="cartola-desc">
-                      <strong title={expense.description}>{expense.description}</strong>
-                    </div>
-                    {expense.notes ? <span className="cartola-sub">{expense.notes}</span> : null}
-                    <span className="cartola-tags">
-                      {expense.provisional ? <span className="chip">Provisorio</span> : null}
-                      {isPersonalExpense(expense) ? (
-                        <span className="chip">Personal</span>
-                      ) : null}
-                      {expense.installmentNumber && expense.installmentTotal ? (
-                        <span className="chip">
-                          Cuota {expense.installmentNumber}/{expense.installmentTotal}
-                        </span>
-                      ) : null}
-                      {expense.hasReceipt ? <span className="chip">Ticket</span> : null}
+    <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+      <ul className="divide-y divide-gray-50">
+        {expenses.map((expense) => {
+          const badge = splitBadge(expense)
+          const payer = members.find((member) => member.id === expense.paidById)
+          const rowCurrency = expenseCurrency(expense, space)
+          const hasBreakdown = Boolean(splitBreakdownEntries(expense, members))
+
+          return (
+            <li
+              key={expense.id}
+              className={`flex items-center justify-between gap-3 p-4 ${
+                expense.provisional ? 'bg-amber-50/40' : ''
+              }`}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-gray-900">{expense.description}</p>
+                <p className="mt-0.5 text-xs text-gray-500">
+                  {formatDate(expense.date)}
+                  {expense.accountingMonth &&
+                  expense.accountingMonth !== expense.date.slice(0, 7)
+                    ? ` · mes ${formatMonth(expense.accountingMonth)}`
+                    : null}
+                  {' · '}
+                  {categoryLabel(expense.category, customCategories)}
+                  {' · '}
+                  {memberName(expense.paidById)}
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  <span className={`${chipCls} text-teal`}>{badge.label}</span>
+                  {expense.provisional ? <span className={chipCls}>Provisorio</span> : null}
+                  {isPersonalExpense(expense) ? <span className={chipCls}>Personal</span> : null}
+                  {expense.installmentNumber && expense.installmentTotal ? (
+                    <span className={chipCls}>
+                      Cuota {expense.installmentNumber}/{expense.installmentTotal}
                     </span>
-                  </td>
-                  <td data-label="Categoría" className="cartola-category-col">
-                    {categoryLabel(expense.category, customCategories)}
-                  </td>
-                  <td data-label="Pagó">
+                  ) : null}
+                  {expense.hasReceipt ? <span className={chipCls}>Ticket</span> : null}
+                </div>
+                {expense.notes ? (
+                  <p className="mt-1 line-clamp-2 text-xs text-gray-500">{expense.notes}</p>
+                ) : null}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <div className="text-right">
+                  <p className="text-base font-bold tabular-nums text-gray-900">
+                    {formatMoney(expense.amount, false, rowCurrency)}
+                  </p>
+                  {payer ? (
                     <span
-                      className="cartola-payer"
-                      style={{ borderLeftColor: payer?.color ?? 'transparent' }}
-                    >
-                      {memberName(expense.paidById)}
-                    </span>
-                    {expense.paymentMethod ? (
-                      <span className="cartola-sub">{expense.paymentMethod}</span>
-                    ) : null}
-                  </td>
-                  <td data-label="Reparto" className="cartola-split-cell">
-                    <span className={`split-badge split-${badge.kind}`}>{badge.label}</span>
-                  </td>
-                  <td data-label="Monto" className="cartola-num">
-                    <strong>{formatMoney(expense.amount, false, rowCurrency)}</strong>
-                  </td>
-                  <td className="cartola-actions-col">
-                    <RowActionsMenu
-                      detail={
-                        hasBreakdown ? (
-                          <>
-                            <span className="row-menu-detail-label">Reparto</span>
-                            <SplitBreakdown
-                              expense={expense}
-                              members={members}
-                              space={space}
-                              memberName={memberName}
-                              variant="menu"
-                            />
-                          </>
-                        ) : undefined
-                      }
-                      actions={[
-                        {
-                          id: 'repeat',
-                          label: 'Repetir',
-                          onClick: () => onRepeat(expense),
-                        },
-                        {
-                          id: 'edit',
-                          label: 'Editar',
-                          onClick: () => onEdit(expense),
-                        },
-                        {
-                          id: 'delete',
-                          label: 'Borrar',
-                          danger: true,
-                          onClick: () => {
-                            if (confirm('¿Borrar este gasto?')) onRemove(expense.id)
-                          },
-                        },
-                      ]}
+                      className="mt-0.5 inline-block h-1 w-8 rounded-full"
+                      style={{ backgroundColor: payer.color }}
+                      aria-hidden
                     />
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colSpan={5}>
-                <strong>Total del período</strong>
-                <span className="cartola-sub"> {expenses.length} movimientos</span>
-              </td>
-              <td className="cartola-num">
-                <strong>{formatMoney(total, false, currency)}</strong>
-              </td>
-              <td />
-            </tr>
-          </tfoot>
-        </table>
+                  ) : null}
+                </div>
+                <RowActionsMenu
+                  detail={
+                    hasBreakdown ? (
+                      <div className="space-y-2 p-1 text-sm">
+                        <p className="font-semibold text-gray-800">Reparto</p>
+                        <SplitBreakdown
+                          expense={expense}
+                          members={members}
+                          space={space}
+                          memberName={memberName}
+                          variant="menu"
+                        />
+                      </div>
+                    ) : undefined
+                  }
+                  actions={[
+                    {
+                      id: 'repeat',
+                      label: 'Repetir',
+                      onClick: () => onRepeat(expense),
+                    },
+                    {
+                      id: 'edit',
+                      label: 'Editar',
+                      onClick: () => onEdit(expense),
+                    },
+                    {
+                      id: 'delete',
+                      label: 'Borrar',
+                      danger: true,
+                      onClick: () => {
+                        if (confirm('¿Borrar este gasto?')) onRemove(expense.id)
+                      },
+                    },
+                  ]}
+                />
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+
+      <div className="flex items-center justify-between border-t border-gray-100 bg-gray-50/80 px-4 py-3">
+        <div>
+          <p className="text-sm font-semibold text-gray-900">Total del período</p>
+          <p className="text-xs text-gray-500">{expenses.length} movimientos</p>
+        </div>
+        <p className="text-lg font-bold tabular-nums text-gray-900">
+          {formatMoney(total, false, currency)}
+        </p>
       </div>
     </div>
   )

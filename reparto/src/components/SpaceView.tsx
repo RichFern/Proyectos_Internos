@@ -34,7 +34,6 @@ import {
 } from '../lib/settlements'
 import { categoryBudgetStatus } from '../lib/budgets'
 import { addPaymentMethod } from '../lib/paymentMethods'
-import { splitBadge } from '../lib/split'
 import { ShareMenu } from './ShareMenu'
 import {
   exportCartolaCsv,
@@ -43,10 +42,9 @@ import {
   personDetailText,
   settlementNudgeText,
 } from '../lib/export'
-import { deleteReceipt, loadReceiptUrl, saveReceipt } from '../lib/receipts'
+import { deleteReceipt, saveReceipt } from '../lib/receipts'
 import {
   dueAlerts,
-  isPersonalExpense,
   planProgress,
 } from '../lib/installments'
 import { incomeForMonth } from '../lib/members'
@@ -77,10 +75,38 @@ import { AlertsBell } from './AlertsBell'
 import { BudgetModal } from './BudgetModal'
 import { ExpenseCartola } from './ExpenseCartola'
 import { canAccessExpense } from '../lib/identity'
-import { COMMON_CURRENCIES, currencyLabel, expenseCurrency, spaceCurrency } from '../lib/currency'
+import { COMMON_CURRENCIES, currencyLabel, spaceCurrency } from '../lib/currency'
 import { limitsFor, canAccessHistoryMonth } from '../lib/plans'
 import { presetForSpace, spaceIcon } from '../lib/spacePresets'
 import { yearSpend } from '../lib/year'
+
+const SPACE_ROOT = 'flex min-w-0 flex-col gap-4 pb-24 md:pb-6'
+const TAB_BAR =
+  'flex space-x-2 overflow-x-auto rounded-lg bg-gray-100 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+const tabBtn = (active: boolean) =>
+  active
+    ? 'shrink-0 rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm'
+    : 'shrink-0 rounded-md px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900'
+const SUMMARY_CARD =
+  'flex flex-col gap-2 rounded-xl border border-gray-100 bg-white p-5 shadow-sm'
+const SECTION = 'mt-6 flex flex-wrap items-center justify-between gap-2'
+const H2 = 'text-lg font-bold text-gray-900'
+const EMPTY =
+  'rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center shadow-sm'
+const CHIP =
+  'inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700'
+const BTN_PRI_SM =
+  'rounded-lg bg-gradient-to-r from-coral to-orange px-3 py-1.5 text-sm font-semibold text-white shadow-sm'
+const BTN_SEC_SM =
+  'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50'
+const BTN_GHOST_SM =
+  'rounded-lg px-3 py-1.5 text-sm font-semibold text-gray-600 hover:bg-gray-100'
+const BTN_DANGER_SM =
+  'rounded-lg border border-rose/30 bg-rose/5 px-3 py-1.5 text-sm font-semibold text-rose'
+const BTN_PRI =
+  'rounded-lg bg-gradient-to-r from-coral to-orange px-4 py-3 text-sm font-bold text-white shadow-sm'
+const INPUT_SEARCH =
+  'w-full rounded-lg border border-gray-200 px-3 py-2.5 text-base outline-none focus:border-teal focus:ring-2 focus:ring-teal/20'
 
 type Tab = 'resumen' | 'gastos' | 'personas' | 'saldos'
 
@@ -505,24 +531,26 @@ export function SpaceView({
   }
 
   return (
-    <div className="panel main-panel">
-      <header className="hero-space">
-        <div className="section-head" style={{ marginBottom: '0.35rem' }}>
-          <div>
-            <h1 className="hero-space-title">
+    <div className={SPACE_ROOT}>
+      <header className="space-y-3 border-b border-gray-100 pb-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-2 text-xl font-bold text-gray-900">
               <button
                 type="button"
-                className="space-icon-btn"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal/10 text-teal"
                 aria-label="Cambiar icono del espacio"
                 onClick={() => setShowIconPicker(true)}
               >
-                <SpaceIcon space={space} size={20} className="ui-icon space-icon" />
+                <SpaceIcon space={space} size={20} />
               </button>
-              <span className="hero-space-name">{space.name}</span>
+              <span className="truncate">{space.name}</span>
             </h1>
-            <p>{space.description || 'Cuenta compartida'}</p>
+            <p className="mt-1 text-sm text-gray-500">
+              {space.description || 'Cuenta compartida'}
+            </p>
           </div>
-          <div className="hero-actions">
+          <div className="flex shrink-0 items-center gap-2">
             <AlertsBell
               dueAlerts={alerts}
               budgetAlerts={overBudget}
@@ -539,7 +567,7 @@ export function SpaceView({
             />
             <button
               type="button"
-              className="btn btn-danger btn-sm hide-sm"
+              className={`${BTN_DANGER_SM} hidden md:inline-flex`}
               onClick={() => {
                 if (confirm(`¿Eliminar el espacio “${space.name}”?`)) onDeleteSpace()
               }}
@@ -548,22 +576,26 @@ export function SpaceView({
             </button>
           </div>
         </div>
-        <div className="hero-meta hide-mobile">
-          <span className="chip">{KIND_LABELS[space.kind]}</span>
+        <div className="hidden flex-wrap gap-2 md:flex">
+          <span className={CHIP}>{KIND_LABELS[space.kind]}</span>
           {space.visibility === 'personal' ? (
-            <span className="chip chip-private">
+            <span className={`${CHIP} bg-teal/10 text-teal`}>
               <LockedLabel>Personal</LockedLabel>
             </span>
           ) : null}
-          <span className="chip">{space.members.length} personas</span>
-          <span className="chip">{scopedSpace.expenses.length} gastos</span>
-          <span className="chip hide-sm">
+          <span className={CHIP}>{space.members.length} personas</span>
+          <span className={CHIP}>{scopedSpace.expenses.length} gastos</span>
+          <span className={CHIP}>
             {money(spent)} · {monthLabel}
           </span>
         </div>
       </header>
 
-      <div className={`toolbar${toolbarExpanded ? ' toolbar-expanded' : ''}`}>
+      <div
+        className={`flex flex-col gap-2 rounded-xl border border-gray-100 bg-white p-3 shadow-sm ${
+          toolbarExpanded ? 'ring-1 ring-teal/20' : ''
+        }`}
+      >
         <MonthNav
           month={month}
           months={months}
@@ -572,11 +604,11 @@ export function SpaceView({
           canAccessMonth={(key) => canAccessHistoryMonth(planTier, key)}
           onHistoryBlocked={onHistoryBlocked}
         />
-        <div className="toolbar-actions">
+        <div className="flex flex-wrap gap-2">
           {month !== 'all' && preset.showBudgets ? (
             <button
               type="button"
-              className={`btn btn-secondary btn-sm${!plan.features.budgets ? ' btn-locked' : ''}`}
+              className={`${BTN_SEC_SM}${!plan.features.budgets ? ' opacity-60' : ''}`}
               onClick={() => {
                 if (!plan.features.budgets) {
                   onOpenUpgrade?.('budgets')
@@ -592,11 +624,7 @@ export function SpaceView({
               )}
             </button>
           ) : null}
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setShowYear(true)}
-          >
+          <button type="button" className={BTN_SEC_SM} onClick={() => setShowYear(true)}>
             El año
           </button>
           <ShareMenu
@@ -609,7 +637,7 @@ export function SpaceView({
           />
           <button
             type="button"
-            className={`btn btn-secondary btn-sm${!plan.features.multipleCurrencies ? ' btn-locked' : ''}`}
+            className={`${BTN_SEC_SM}${!plan.features.multipleCurrencies ? ' opacity-60' : ''}`}
             onClick={() => {
               if (!plan.features.multipleCurrencies) {
                 onOpenUpgrade?.('multipleCurrencies')
@@ -631,7 +659,7 @@ export function SpaceView({
           </button>
           <button
             type="button"
-            className={`btn btn-ghost btn-sm search-toggle${showSearch || query ? ' active' : ''}`}
+            className={`${BTN_GHOST_SM}${showSearch || query ? ' bg-gray-200 text-gray-900' : ''}`}
             onClick={() => setShowSearch((open) => !open)}
             aria-label="Buscar"
           >
@@ -640,17 +668,18 @@ export function SpaceView({
         </div>
         <button
           type="button"
-          className="btn btn-secondary btn-sm toolbar-more show-sm"
+          className={`${BTN_SEC_SM} md:hidden`}
           aria-expanded={toolbarExpanded}
           onClick={() => setToolbarExpanded((open) => !open)}
         >
           {toolbarExpanded ? 'Menos' : 'Más'}
         </button>
         {showSearch || query ? (
-          <label className="search-field">
+          <label className="block w-full">
             <span className="sr-only">Buscar gasto</span>
             <input
               type="search"
+              className={INPUT_SEARCH}
               placeholder="Buscar gasto, nota o quién pagó…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -659,7 +688,7 @@ export function SpaceView({
         ) : null}
       </div>
 
-      <nav className="tabs" aria-label="Secciones">
+      <nav className={TAB_BAR} aria-label="Secciones">
         {(
           [
             ['resumen', 'Resumen'],
@@ -671,7 +700,7 @@ export function SpaceView({
           <button
             key={id}
             type="button"
-            className={`tab${tab === id ? ' active' : ''}`}
+            className={tabBtn(tab === id)}
             onClick={() => setTab(id)}
           >
             {label}
@@ -679,44 +708,44 @@ export function SpaceView({
         ))}
       </nav>
 
-      <div className="tab-body">
+      <div className="flex min-w-0 flex-col gap-4">
         {tab === 'resumen' ? (
           <>
-            <div className="impact-grid">
-              <div className="stat impact-card">
-                <div className="stat-label">Gasto total del mes</div>
-                <div className="stat-value">{money(spent)}</div>
-                <div className="row-meta">{monthLabel}</div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className={SUMMARY_CARD}>
+                <p className="text-sm font-medium text-gray-500">Gasto total del mes</p>
+                <p className="text-3xl font-bold tabular-nums text-gray-900">{money(spent)}</p>
+                <p className="text-sm text-gray-500">{monthLabel}</p>
               </div>
-              <div className="stat impact-card">
-                <div className="stat-label">Tu gasto acumulado</div>
-                <div className="stat-value">
+              <div className={SUMMARY_CARD}>
+                <p className="text-sm font-medium text-gray-500">Tu gasto acumulado</p>
+                <p className="text-3xl font-bold tabular-nums text-gray-900">
                   {myStats ? money(myStats.share) : '—'}
-                </div>
-                <div className="row-meta">
+                </p>
+                <p className="text-sm text-gray-500">
                   {myMember
                     ? `${myMember.name} · te corresponde este mes`
                     : 'Vincula tu usuario a una persona del espacio'}
-                </div>
+                </p>
               </div>
-              <div className="stat impact-card">
-                <div className="stat-label">Saldo final</div>
+              <div className={`${SUMMARY_CARD} sm:col-span-2 lg:col-span-1`}>
+                <p className="text-sm font-medium text-gray-500">Saldo final</p>
                 {settlements.length === 0 ? (
                   <>
-                    <div className="stat-value amount-pos">A mano</div>
-                    <div className="row-meta">Nadie debe dinero este período</div>
+                    <p className="text-3xl font-bold text-teal">A mano</p>
+                    <p className="text-sm text-gray-500">Nadie debe dinero este período</p>
                   </>
                 ) : (
                   <>
-                    <div className="stat-value" style={{ fontSize: '1.05rem' }}>
+                    <p className="text-xl font-bold text-gray-900">
                       {settlements[0].fromName} → {settlements[0].toName}
-                    </div>
-                    <div className="row-meta">
+                    </p>
+                    <p className="text-sm text-gray-500">
                       {money(settlements[0].amount, true)}
                       {settlements.length > 1
                         ? ` · +${settlements.length - 1} más`
                         : ''}
-                    </div>
+                    </p>
                   </>
                 )}
               </div>
@@ -724,20 +753,22 @@ export function SpaceView({
 
             <button
               type="button"
-              className="year-strip"
+              className="flex w-full items-center justify-between gap-4 rounded-xl border border-gray-100 bg-white p-4 text-left shadow-sm transition hover:border-teal/30"
               onClick={() => setShowYear(true)}
             >
-              <span className="year-strip-copy">
-                <strong>Así va el año</strong>
-                <span>Compara meses y mira el gráfico</span>
+              <span className="flex flex-col gap-0.5">
+                <strong className="text-gray-900">Así va el año</strong>
+                <span className="text-sm text-gray-500">Compara meses y mira el gráfico</span>
               </span>
-              <span className="year-strip-bars" aria-hidden>
+              <span className="flex h-12 items-end gap-1" aria-hidden>
                 {yearRows.map((row) => {
                   const max = Math.max(1, ...yearRows.map((item) => item.amount))
+                  const active =
+                    row.month === (month === 'all' ? currentMonth() : month)
                   return (
                     <span
                       key={row.month}
-                      className={`year-mini${row.month === (month === 'all' ? currentMonth() : month) ? ' active' : ''}`}
+                      className={`w-2 rounded-t-sm ${active ? 'bg-teal' : 'bg-gray-200'}`}
                       style={{ height: `${Math.max(12, (row.amount / max) * 100)}%` }}
                     />
                   )
@@ -745,32 +776,32 @@ export function SpaceView({
               </span>
             </button>
 
-            <div className="section-head" style={{ marginTop: '1.25rem' }}>
-              <h2>Cómo saldar este mes</h2>
+            <div className={`${SECTION} mt-5`}>
+              <h2 className={H2}>Cómo saldar este mes</h2>
             </div>
             {space.members.length === 0 || scopedSpace.expenses.length === 0 ? (
-              <div className="empty">
+              <div className={EMPTY}>
                 <h3>Sin saldos todavía</h3>
                 <p>Cuando haya gastos en {monthLabel}, aquí verás cómo equilibrar.</p>
               </div>
             ) : settlements.length === 0 ? (
-              <div className="empty">
+              <div className={EMPTY}>
                 <h3>Están a mano</h3>
                 <p>No hay transferencias pendientes en este período.</p>
               </div>
             ) : (
-              <div className="list">
+              <div className="flex flex-col gap-2">
                 {settlements.map((s) => (
-                  <div className="settlement" key={`${s.fromId}-${s.toId}`}>
+                  <div className="flex flex-col gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between" key={`${s.fromId}-${s.toId}`}>
                     <div>
                       <strong>{s.fromName}</strong> le transfiere a{' '}
                       <strong>{s.toName}</strong>
                     </div>
-                    <div className="settlement-actions">
-                      <div className="row-amount">{money(s.amount, true)}</div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="text-base font-bold tabular-nums text-gray-900">{money(s.amount, true)}</div>
                       <button
                         type="button"
-                        className="btn btn-primary btn-sm"
+                        className={BTN_PRI_SM}
                         onClick={() => markSettled(s)}
                       >
                         Marcar saldado
@@ -783,27 +814,27 @@ export function SpaceView({
 
             {settlementRecords.length > 0 ? (
               <>
-                <div className="section-head" style={{ marginTop: '1.25rem' }}>
-                  <h2>Ya saldado</h2>
+                <div className={`${SECTION} mt-5`}>
+                  <h2 className={H2}>Ya saldado</h2>
                 </div>
-                <div className="list">
+                <div className="flex flex-col gap-2">
                   {settlementRecords.map((r) => (
-                    <div className="row settled-row" key={r.id}>
-                      <div className="avatar avatar-settled">
-                        <UiCheck size={16} className="ui-icon ui-icon-check ui-icon-on-dark" />
+                    <div className="flex items-center gap-3 rounded-xl border border-teal/20 bg-teal/5 p-4 shadow-sm" key={r.id}>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal text-white">
+                        <UiCheck size={16} />
                       </div>
                       <div>
-                        <div className="row-title">
+                        <div className="font-semibold text-gray-900">
                           {memberName(r.fromId)} → {memberName(r.toId)}
                         </div>
-                        <div className="row-meta">
+                        <div className="text-sm text-gray-500">
                           {money(r.amount, true)} · {formatDate(r.date)}
                           {r.periodMonth ? ` · ${formatMonth(r.periodMonth)}` : null}
                         </div>
                       </div>
                       <button
                         type="button"
-                        className="btn btn-ghost btn-sm"
+                        className={BTN_GHOST_SM}
                         onClick={() => {
                           if (confirm('¿Quitar este registro de saldo?')) {
                             onRemoveSettlement(r.id)
@@ -818,21 +849,29 @@ export function SpaceView({
               </>
             ) : null}
 
-            <div className="section-head">
-              <h2>Gasto por categoría</h2>
+            <div className={SECTION}>
+              <h2 className={H2}>Gasto por categoría</h2>
             </div>
             {cats.length === 0 ? (
-              <div className="empty">
+              <div className={EMPTY}>
                 <h3>Sin gastos en {monthLabel}</h3>
                 <p>Cambia de mes o registra un gasto nuevo.</p>
               </div>
             ) : (
-              <div className="category-bars">
+              <div className="space-y-2">
                 {cats.map((c) => {
                   const budget = budgetStatus.find((b) => b.category === c.category)
+                  const width = Math.min(
+                    100,
+                    budget?.limit
+                      ? (c.amount / budget.limit) * 100
+                      : (c.amount / maxCat) * 100,
+                  )
                   return (
                     <div
-                      className={`cat-row${budget?.over ? ' cat-over' : ''}`}
+                      className={`flex cursor-pointer flex-col gap-2 rounded-xl border border-gray-100 bg-white p-3 shadow-sm sm:flex-row sm:items-center ${
+                        budget?.over ? 'border-rose/40 bg-rose/5' : ''
+                      }`}
                       key={c.category}
                       role="button"
                       tabIndex={0}
@@ -841,40 +880,37 @@ export function SpaceView({
                         if (event.key === 'Enter') setHistoryCategory(c.category)
                       }}
                     >
-                      <span>
+                      <span className="min-w-0 shrink-0 text-sm font-semibold text-gray-800 sm:w-32">
                         {categoryLabel(c.category, space.customCategories)}
                         {budget?.limit ? (
-                          <span className="cat-limit">
+                          <span className="font-normal text-gray-500">
                             {' '}
                             / {money(budget.limit)}
                           </span>
                         ) : null}
                       </span>
-                      <div className="cat-bar">
+                      <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-100">
                         <span
-                          style={{
-                            width: `${Math.min(
-                              100,
-                              budget?.limit
-                                ? (c.amount / budget.limit) * 100
-                                : (c.amount / maxCat) * 100,
-                            )}%`,
-                          }}
-                          className={budget?.over ? 'over' : undefined}
+                          className={`block h-full rounded-full ${
+                            budget?.over ? 'bg-rose' : 'bg-teal'
+                          }`}
+                          style={{ width: `${width}%` }}
                         />
                       </div>
-                      <strong>{money(c.amount)}</strong>
+                      <strong className="shrink-0 text-sm tabular-nums text-gray-900">
+                        {money(c.amount)}
+                      </strong>
                     </div>
                   )
                 })}
               </div>
             )}
 
-            <div className="section-head" style={{ marginTop: '1.5rem' }}>
-              <h2>Cartola del período</h2>
+            <div className={`${SECTION} mt-6`}>
+              <h2 className={H2}>Cartola del período</h2>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className={BTN_SEC_SM}
                 onClick={() => setTab('gastos')}
               >
                 Ver cartola completa
@@ -896,11 +932,11 @@ export function SpaceView({
 
         {tab === 'gastos' ? (
           <>
-            <div className="section-head">
-              <h2>Gastos · {monthLabel}</h2>
+            <div className={SECTION}>
+              <h2 className={H2}>Gastos · {monthLabel}</h2>
               <button
                 type="button"
-                className="btn btn-primary btn-sm page-add-expense hide-sm"
+                className={`${BTN_PRI_SM} hidden md:inline-flex`}
                 onClick={() => openCreate()}
               >
                 + {preset.expenseButton}
@@ -908,23 +944,28 @@ export function SpaceView({
             </div>
 
             {space.templates.length > 0 ? (
-              <div className="repeat-strip">
-                <span className="repeat-label">Repetir</span>
-                <div className="repeat-scroller">
+              <div className="flex flex-col gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Repetir
+                </span>
+                <div className="flex gap-2 overflow-x-auto pb-1">
                   {space.templates.map((t) => (
-                    <div className="repeat-chip" key={t.id}>
+                    <div
+                      className="flex shrink-0 items-stretch overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+                      key={t.id}
+                    >
                       <button
                         type="button"
-                        className="repeat-chip-use"
+                        className="flex flex-col px-3 py-2 text-left disabled:opacity-50"
                         disabled={space.members.length === 0}
                         onClick={() => setExpenseModal({ mode: 'template', template: t })}
                       >
-                        <span>{t.description}</span>
-                        <strong>{money(t.amount)}</strong>
+                        <span className="text-sm font-medium text-gray-900">{t.description}</span>
+                        <strong className="text-sm text-teal">{money(t.amount)}</strong>
                       </button>
                       <button
                         type="button"
-                        className="repeat-chip-x"
+                        className="border-l border-gray-100 px-2 text-gray-500 hover:bg-gray-50"
                         aria-label={`Quitar ${t.description}`}
                         onClick={() => {
                           if (confirm(`¿Quitar la plantilla “${t.description}”?`)) {
@@ -932,7 +973,7 @@ export function SpaceView({
                           }
                         }}
                       >
-                        <AppIcon name="x" size={16} className="ui-icon" />
+                        <AppIcon name="x" size={16} />
                       </button>
                     </div>
                   ))}
@@ -941,12 +982,12 @@ export function SpaceView({
             ) : null}
 
             {space.members.length === 0 ? (
-              <div className="empty">
+              <div className={EMPTY}>
                 <h3>Primero agrega personas</h3>
                 <p>Sin integrantes no se puede registrar quién pagó.</p>
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className={BTN_PRI}
                   onClick={() => openCreate()}
                 >
                   Agregar persona y cargar gasto
@@ -954,12 +995,12 @@ export function SpaceView({
               </div>
             ) : (
               <>
-                <div className="section-head">
-                  <h2>Cartola · {monthLabel}</h2>
+                <div className={SECTION}>
+                  <h2 className={H2}>Cartola · {monthLabel}</h2>
                   {plan.features.advancedExport ? (
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
+                      className={BTN_SEC_SM}
                       disabled={filteredExpenses.length === 0}
                       onClick={() =>
                         exportCartolaCsv(accessibleSpace, month, memberName)
@@ -981,7 +1022,7 @@ export function SpaceView({
                   onSort={setSort}
                 />
                 {filteredExpenses.length !== monthExpenses.length ? (
-                  <p className="hint" style={{ marginBottom: '0.75rem' }}>
+                  <p className="text-sm text-gray-500" style={{ marginBottom: '0.75rem' }}>
                     {filteredExpenses.length} de {monthExpenses.length} gastos
                   </p>
                 ) : null}
@@ -1001,13 +1042,13 @@ export function SpaceView({
                   }
                 />
                 {filteredExpenses.length > visibleExpenseCount ? (
-                  <div className="load-more">
-                    <span className="hint">
+                  <div className="flex flex-col items-center gap-2 py-2">
+                    <span className="text-sm text-gray-500">
                       Mostrando {visibleExpenseCount} de {filteredExpenses.length}
                     </span>
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
+                      className={BTN_SEC_SM}
                       onClick={() =>
                         setVisibleExpenseCount((count) => count + 20)
                       }
@@ -1021,29 +1062,29 @@ export function SpaceView({
 
             {plans.length > 0 ? (
               <>
-                <div className="section-head" style={{ marginTop: '1.5rem' }}>
-                  <h2>Compras en cuotas</h2>
+                <div className={`${SECTION} mt-6`}>
+                  <h2 className={H2}>Compras en cuotas</h2>
                 </div>
-                <div className="list">
+                <div className="flex flex-col gap-2">
                   {plans.map((plan) => {
                     const progress = planProgress(plan, space.expenses)
                     return (
-                      <div className="row" key={plan.id}>
+                      <div className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm" key={plan.id}>
                         <div
-                          className="avatar"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
                           style={{ background: '#3d5a80' }}
                         >
                           #
                         </div>
                         <div>
-                          <div className="row-title">{plan.description}</div>
-                          <div className="row-meta">
+                          <div className="font-semibold text-gray-900">{plan.description}</div>
+                          <div className="text-sm text-gray-500">
                             {categoryLabel(plan.category, space.customCategories)} · total{' '}
                             {money(plan.totalAmount)} ·{' '}
                             {plan.installmentCount} cuotas · pagó{' '}
                             {memberName(plan.paidById)}
                           </div>
-                          <div className="row-meta">
+                          <div className="text-sm text-gray-500">
                             Avance {progress.paidCount}/{plan.installmentCount} ·
                             pagado {money(progress.paidAmount)}
                             {progress.nextDue
@@ -1051,7 +1092,7 @@ export function SpaceView({
                               : ' · completado'}
                           </div>
                         </div>
-                        <div className="row-amount">
+                        <div className="text-base font-bold tabular-nums text-gray-900">
                           {money(
                             plan.totalAmount / Math.max(1, plan.installmentCount),
                           )}
@@ -1067,11 +1108,11 @@ export function SpaceView({
 
         {tab === 'personas' ? (
           <>
-            <div className="section-head">
-              <h2>{preset.peopleLabel}</h2>
+            <div className={SECTION}>
+              <h2 className={H2}>{preset.peopleLabel}</h2>
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className={BTN_PRI_SM}
                 onClick={() => setMemberModal('new')}
               >
                 + {preset.peopleLabel.replace(/s$/, '')}
@@ -1082,7 +1123,11 @@ export function SpaceView({
               (member) => member.contributionPercent != null,
             ) ? (
               <div
-                className={`contribution-status${usesManualContributions ? ' valid' : ' invalid'}`}
+                className={`rounded-xl border p-4 text-sm ${
+                  usesManualContributions
+                    ? 'border-teal/30 bg-teal/5 text-teal'
+                    : 'border-amber/30 bg-amber-50 text-amber-900'
+                }`}
               >
                 <strong>
                   Porcentajes acordados: {contributionTotal.toFixed(1)}%
@@ -1095,7 +1140,7 @@ export function SpaceView({
               </div>
             ) : null}
             {preset.requiresIncome && pendingVariableIncomes.length > 0 && balanceMonth ? (
-              <div className="variable-income-banner">
+              <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                 <strong>Confirmar sueldos variables de {formatMonth(balanceMonth)}</strong>
                 {pendingVariableIncomes.map((member) => (
                   <VariableIncomeRow
@@ -1116,21 +1161,21 @@ export function SpaceView({
               </div>
             ) : null}
             {preset.requiresIncome && month === 'all' ? (
-              <p className="hint" style={{ marginBottom: '1rem' }}>
+              <p className="text-sm text-gray-500" style={{ marginBottom: '1rem' }}>
                 Elige un mes concreto para ver o cargar un ingreso distinto solo
                 ese mes.
               </p>
             ) : preset.requiresIncome ? (
-              <p className="hint" style={{ marginBottom: '1rem' }}>
+              <p className="text-sm text-gray-500" style={{ marginBottom: '1rem' }}>
                 Ingresos mostrados para {formatMonth(month)}.
               </p>
             ) : (
-              <p className="hint" style={{ marginBottom: '1rem' }}>
+              <p className="text-sm text-gray-500" style={{ marginBottom: '1rem' }}>
                 Solo nombres: el reparto es en partes iguales (50/50) por defecto.
               </p>
             )}
             {space.members.length === 0 ? (
-              <div className="empty">
+              <div className={EMPTY}>
                 <h3>Sin personas todavía</h3>
                 <p>
                   {preset.requiresIncome
@@ -1139,14 +1184,14 @@ export function SpaceView({
                 </p>
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className={BTN_PRI}
                   onClick={() => setMemberModal('new')}
                 >
                   Agregar persona
                 </button>
               </div>
             ) : (
-              <div className="list">
+              <div className="flex flex-col gap-2">
                 {space.members.map((m) => {
                   const monthIncome = incomeForMonth(m, balanceMonth)
                   const hasOverride = Boolean(
@@ -1154,13 +1199,16 @@ export function SpaceView({
                   )
                   const shareMember = balances.find((b) => b.memberId === m.id)
                   return (
-                    <div className="row" key={m.id}>
-                      <div className="avatar" style={{ background: m.color }}>
+                    <div className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm" key={m.id}>
+                      <div
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                        style={{ background: m.color }}
+                      >
                         {m.name.slice(0, 1).toUpperCase()}
                       </div>
                       <div>
-                        <div className="row-title">{m.name}</div>
-                        <div className="row-meta">
+                        <div className="font-semibold text-gray-900">{m.name}</div>
+                        <div className="text-sm text-gray-500">
                           {preset.requiresIncome ? (
                             <>
                               {hasOverride
@@ -1178,33 +1226,32 @@ export function SpaceView({
                           )}
                         </div>
                         {preset.requiresIncome && hasOverride ? (
-                          <div className="row-meta">
+                          <div className="text-sm text-gray-500">
                             Base {money(m.income)} · override en{' '}
                             {formatMonth(balanceMonth!)}
                           </div>
                         ) : null}
                         {preset.requiresIncome && shareMember ? (
-                          <div className="income-share">
-                            <div className="mini-bar">
-                              <span
-                                style={{
-                                  width: `${shareMember.incomeShare * 100}%`,
-                                }}
-                              />
-                            </div>
+                          <div className="mt-2 h-1.5 max-w-xs overflow-hidden rounded-full bg-gray-100">
+                            <span
+                              className="block h-full rounded-full bg-teal"
+                              style={{
+                                width: `${shareMember.incomeShare * 100}%`,
+                              }}
+                            />
                           </div>
                         ) : null}
-                        <div className="row-actions">
+                        <div className="ml-auto flex shrink-0 gap-2">
                           <button
                             type="button"
-                            className="btn btn-ghost btn-sm"
+                            className={BTN_GHOST_SM}
                             onClick={() => setMemberModal(m)}
                           >
                             Editar
                           </button>
                           <button
                             type="button"
-                            className="btn btn-danger btn-sm"
+                            className={BTN_DANGER_SM}
                             onClick={() => {
                               if (
                                 confirm(
@@ -1220,7 +1267,7 @@ export function SpaceView({
                         </div>
                       </div>
                       {preset.requiresIncome ? (
-                        <div className="row-amount">{money(monthIncome)}</div>
+                        <div className="text-base font-bold tabular-nums text-gray-900">{money(monthIncome)}</div>
                       ) : null}
                     </div>
                   )
@@ -1228,22 +1275,26 @@ export function SpaceView({
               </div>
             )}
 
-            <div className="section-head">
-              <h2>Detalle del mes · {monthLabel}</h2>
+            <div className={SECTION}>
+              <h2 className={H2}>Detalle del mes · {monthLabel}</h2>
             </div>
             {space.members.length === 0 ? (
-              <div className="empty">
+              <div className={EMPTY}>
                 <h3>Sin personas</h3>
                 <p>Agrega integrantes para ver el detalle de cada uno.</p>
               </div>
             ) : (
               <>
-                <div className="template-chips" style={{ marginBottom: '1rem' }}>
+                <div className="mb-4 flex flex-wrap gap-2">
                   {space.members.map((m) => (
                     <button
                       key={m.id}
                       type="button"
-                      className={`chip${selectedPersonId === m.id ? ' active' : ''}`}
+                      className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+                        selectedPersonId === m.id
+                          ? 'border-transparent text-white shadow-sm'
+                          : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                      }`}
                       style={
                         selectedPersonId === m.id
                           ? {
@@ -1261,98 +1312,108 @@ export function SpaceView({
                 </div>
 
                 {!person ? (
-                  <div className="empty">
+                  <div className={EMPTY}>
                     <h3>Elige una persona</h3>
                   </div>
                 ) : (
                   <>
-                    <div className="stats">
-                      <div className="stat">
-                        <div className="stat-label">Pagó</div>
-                        <div className="stat-value">
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <div className={SUMMARY_CARD}>
+                        <p className="text-sm text-gray-500">Pagó</p>
+                        <p className="text-3xl font-bold tabular-nums text-gray-900">
                           {money(person.paid)}
-                        </div>
+                        </p>
                       </div>
-                      <div className="stat">
-                        <div className="stat-label">Le corresponde</div>
-                        <div className="stat-value">
+                      <div className={SUMMARY_CARD}>
+                        <p className="text-sm text-gray-500">Le corresponde</p>
+                        <p className="text-3xl font-bold tabular-nums text-gray-900">
                           {money(person.share)}
-                        </div>
+                        </p>
                       </div>
-                      <div className="stat">
-                        <div className="stat-label">Neto</div>
-                        <div
-                          className={`stat-value ${
-                            person.net >= 0 ? 'amount-pos' : 'amount-neg'
+                      <div className={SUMMARY_CARD}>
+                        <p className="text-sm text-gray-500">Neto</p>
+                        <p
+                          className={`text-3xl font-bold tabular-nums ${
+                            person.net >= 0 ? 'text-teal' : 'text-rose'
                           }`}
                         >
                           {person.net >= 0
                             ? `+${money(person.net)}`
                             : money(person.net)}
-                        </div>
+                        </p>
                       </div>
                     </div>
 
-                    <div className="stats" style={{ marginTop: '0.75rem' }}>
-                      <div className="stat">
-                        <div className="stat-label">Personales pagados</div>
-                        <div className="stat-value">
+                    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                      <div className={SUMMARY_CARD}>
+                        <p className="text-sm text-gray-500">Personales pagados</p>
+                        <p className="text-2xl font-bold tabular-nums text-gray-900">
                           {money(person.personalPaid)}
-                        </div>
+                        </p>
                       </div>
-                      <div className="stat">
-                        <div className="stat-label">Personales (cuota)</div>
-                        <div className="stat-value">
+                      <div className={SUMMARY_CARD}>
+                        <p className="text-sm text-gray-500">Personales (cuota)</p>
+                        <p className="text-2xl font-bold tabular-nums text-gray-900">
                           {money(person.personalShare)}
-                        </div>
+                        </p>
                       </div>
-                      <div className="stat">
-                        <div className="stat-label">Ingreso · aporte</div>
-                        <div className="stat-value" style={{ fontSize: '1.1rem' }}>
-                          {money(person.income)} ·{' '}
-                          {formatPercent(person.incomeShare)}
-                        </div>
+                      <div className={SUMMARY_CARD}>
+                        <p className="text-sm text-gray-500">Ingreso · aporte</p>
+                        <p className="text-xl font-bold text-gray-900">
+                          {money(person.income)} · {formatPercent(person.incomeShare)}
+                        </p>
                       </div>
                     </div>
 
                     {personCats.length > 0 ? (
                       <>
-                        <div className="section-head" style={{ marginTop: '1.25rem' }}>
-                          <h2>Gasto por categoría</h2>
+                        <div className={`${SECTION} mt-5`}>
+                          <h2 className={H2}>Gasto por categoría</h2>
                         </div>
-                        <div className="category-bars">
-                          {personCats.map((row) => (
-                            <div
-                              className="cat-row"
-                              key={row.category}
-                              role="button"
-                              tabIndex={0}
-                              onClick={() => setHistoryCategory(row.category)}
-                              onKeyDown={(event) => {
-                                if (event.key === 'Enter') setHistoryCategory(row.category)
-                              }}
-                            >
-                              <span>{categoryLabel(row.category, space.customCategories)}</span>
-                              <div className="cat-bar">
-                                <span
-                                  style={{
-                                    width: `${Math.min(100, (row.amount / (personCats[0].amount || 1)) * 100)}%`,
-                                  }}
-                                />
+                        <div className="space-y-2">
+                          {personCats.map((row) => {
+                            const maxPerson = Math.max(
+                              1,
+                              ...personCats.map((item) => item.amount),
+                            )
+                            return (
+                              <div
+                                className="flex cursor-pointer flex-col gap-2 rounded-xl border border-gray-100 bg-white p-3 shadow-sm sm:flex-row sm:items-center"
+                                key={row.category}
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => setHistoryCategory(row.category)}
+                                onKeyDown={(event) => {
+                                  if (event.key === 'Enter') setHistoryCategory(row.category)
+                                }}
+                              >
+                                <span className="min-w-0 shrink-0 text-sm font-semibold text-gray-800 sm:w-32">
+                                  {categoryLabel(row.category, space.customCategories)}
+                                </span>
+                                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-100">
+                                  <span
+                                    className="block h-full rounded-full bg-teal"
+                                    style={{
+                                      width: `${Math.min(100, (row.amount / maxPerson) * 100)}%`,
+                                    }}
+                                  />
+                                </div>
+                                <strong className="shrink-0 text-sm tabular-nums text-gray-900">
+                                  {money(row.amount)}
+                                </strong>
                               </div>
-                              <strong>{money(row.amount)}</strong>
-                            </div>
-                          ))}
+                            )
+                          })}
                         </div>
                       </>
                     ) : null}
 
-                    <div className="section-head" style={{ marginTop: '1.25rem' }}>
-                      <h2>Lo que pagó</h2>
-                      <div className="row-actions">
+                    <div className={`${SECTION} mt-5`}>
+                      <h2 className={H2}>Lo que pagó</h2>
+                      <div className="ml-auto flex shrink-0 gap-2">
                         <button
                           type="button"
-                          className="btn btn-secondary btn-sm"
+                          className={BTN_SEC_SM}
                           onClick={() => {
                             const text = personBalanceText(
                               accessibleSpace,
@@ -1366,7 +1427,7 @@ export function SpaceView({
                         </button>
                         <button
                           type="button"
-                          className="btn btn-secondary btn-sm"
+                          className={BTN_SEC_SM}
                           onClick={() => {
                             const text = personDetailText(
                               accessibleSpace,
@@ -1396,8 +1457,8 @@ export function SpaceView({
                       emptyTitle={`${person.name} no pagó gastos en ${monthLabel}`}
                     />
 
-                    <div className="section-head" style={{ marginTop: '1.25rem' }}>
-                      <h2>En los que participa</h2>
+                    <div className={`${SECTION} mt-5`}>
+                      <h2 className={H2}>En los que participa</h2>
                     </div>
                     <ExpenseList
                       expenses={person.participatedExpenses}
@@ -1423,11 +1484,11 @@ export function SpaceView({
 
         {tab === 'saldos' ? (
           <>
-            <div className="section-head">
-              <h2>Saldos · {monthLabel}</h2>
+            <div className={SECTION}>
+              <h2 className={H2}>Saldos · {monthLabel}</h2>
             </div>
             {space.members.length === 0 || scopedSpace.expenses.length === 0 ? (
-              <div className="empty">
+              <div className={EMPTY}>
                 <h3>Aún no hay saldos</h3>
                 <p>
                   Cuando haya gastos en este período, aquí verás quién debe a
@@ -1446,34 +1507,37 @@ export function SpaceView({
                           gap: '0.65rem',
                         }}
                       >
-                        <div className="avatar" style={{ background: b.color }}>
+                        <div
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                          style={{ background: b.color }}
+                        >
                           {b.name.slice(0, 1).toUpperCase()}
                         </div>
                         <div>
-                          <div className="row-title">{b.name}</div>
-                          <div className="row-meta">
+                          <div className="font-semibold text-gray-900">{b.name}</div>
+                          <div className="text-sm text-gray-500">
                             Cuota {formatPercent(b.incomeShare)}
                           </div>
                         </div>
                       </div>
-                      <div className="bar">
+                      <div className="my-2 h-2 overflow-hidden rounded-full bg-gray-100">
                         <span
+                          className="block h-full rounded-full bg-teal"
                           style={{
                             width: `${Math.min(100, b.incomeShare * 100)}%`,
                           }}
                         />
                       </div>
-                      <div className="row-meta">
+                      <div className="text-sm text-gray-500">
                         Pagó {money(b.paid, true)}
                       </div>
-                      <div className="row-meta">
+                      <div className="text-sm text-gray-500">
                         Le corresponde {money(b.owes, true)}
                       </div>
                       <div
-                        className={`row-amount ${
-                          b.net >= 0 ? 'amount-pos' : 'amount-neg'
+                        className={`mt-2 text-base font-bold tabular-nums ${
+                          b.net >= 0 ? 'text-teal' : 'text-rose'
                         }`}
-                        style={{ marginTop: '0.55rem', textAlign: 'left' }}
                       >
                         {b.net >= 0
                           ? `Le deben ${money(b.net, true)}`
@@ -1481,7 +1545,7 @@ export function SpaceView({
                       </div>
                       <button
                         type="button"
-                        className="btn btn-ghost btn-sm"
+                        className={BTN_GHOST_SM}
                         onClick={() => {
                           const text = personBalanceText(
                             accessibleSpace,
@@ -1497,36 +1561,36 @@ export function SpaceView({
                   ))}
                 </div>
 
-                <div className="section-head">
-                  <h2>Cómo saldar</h2>
+                <div className={SECTION}>
+                  <h2 className={H2}>Cómo saldar</h2>
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className={BTN_SEC_SM}
                     onClick={() => setShowAbono(true)}
                   >
                     Registrar abono
                   </button>
                 </div>
                 {settlements.length === 0 ? (
-                  <div className="empty">
+                  <div className={EMPTY}>
                     <h3>Están a mano</h3>
                     <p>No hay deudas pendientes en este período.</p>
                   </div>
                 ) : (
-                  <div className="list">
+                  <div className="flex flex-col gap-2">
                     {settlements.map((s) => (
-                      <div className="settlement" key={`${s.fromId}-${s.toId}`}>
+                      <div className="flex flex-col gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between" key={`${s.fromId}-${s.toId}`}>
                         <div>
                           <strong>{s.fromName}</strong> le transfiere a{' '}
                           <strong>{s.toName}</strong>
                         </div>
-                        <div className="settlement-actions">
-                          <div className="row-amount">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="text-base font-bold tabular-nums text-gray-900">
                             {money(s.amount, true)}
                           </div>
                           <button
                             type="button"
-                            className="btn btn-secondary btn-sm"
+                            className={BTN_SEC_SM}
                             onClick={() =>
                               openWhatsApp(
                                 settlementNudgeText(accessibleSpace, month, s),
@@ -1537,7 +1601,7 @@ export function SpaceView({
                           </button>
                           <button
                             type="button"
-                            className="btn btn-primary btn-sm"
+                            className={BTN_PRI_SM}
                             onClick={() => markSettled(s)}
                           >
                             Marcar saldado
@@ -1550,26 +1614,26 @@ export function SpaceView({
 
                 {settlementRecords.length > 0 ? (
                   <>
-                    <div className="section-head">
-                      <h2>Transferencias registradas</h2>
+                    <div className={SECTION}>
+                      <h2 className={H2}>Transferencias registradas</h2>
                     </div>
-                    <div className="list">
+                    <div className="flex flex-col gap-2">
                       {settlementRecords.map((r) => (
-                        <div className="row settled-row" key={r.id}>
-                          <div className="avatar avatar-settled">
-                            <UiCheck size={16} className="ui-icon ui-icon-check ui-icon-on-dark" />
+                        <div className="flex items-center gap-3 rounded-xl border border-teal/20 bg-teal/5 p-4 shadow-sm" key={r.id}>
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal text-white">
+                            <UiCheck size={16} />
                           </div>
                           <div>
-                            <div className="row-title">
+                            <div className="font-semibold text-gray-900">
                               {memberName(r.fromId)} → {memberName(r.toId)}
                             </div>
-                            <div className="row-meta">
+                            <div className="text-sm text-gray-500">
                               {money(r.amount, true)} · {formatDate(r.date)}
                             </div>
                           </div>
                           <button
                             type="button"
-                            className="btn btn-ghost btn-sm"
+                            className={BTN_GHOST_SM}
                             onClick={() => onRemoveSettlement(r.id)}
                           >
                             Deshacer
@@ -1769,12 +1833,12 @@ export function SpaceView({
               ))}
             </select>
           </label>
-          <p className="hint">
+          <p className="text-sm text-gray-500">
             Esta es la moneda principal del espacio. Tu moneda habitual se configura
             en Ajustes. En plan Plus puedes registrar gastos puntuales en otra moneda.
           </p>
           <div className="modal-actions">
-            <button type="button" className="btn btn-primary" onClick={() => setShowCurrency(false)}>
+            <button type="button" className={BTN_PRI} onClick={() => setShowCurrency(false)}>
               Listo
             </button>
           </div>
@@ -1784,131 +1848,10 @@ export function SpaceView({
   )
 }
 
-function ExpenseList({
-  expenses,
-  members,
-  customCategories,
-  space,
-  memberName,
-  onEdit,
-  onRepeat,
-  onRemove,
-  emptyTitle,
-}: {
-  expenses: Expense[]
-  members: Member[]
-  customCategories?: Space['customCategories']
-  space: Space
-  memberName: (id: string) => string
-  onEdit: (e: Expense) => void
-  onRepeat: (e: Expense) => void
-  onRemove: (id: string) => void
-  emptyTitle: string
-}) {
-  if (!expenses.length) {
-    return (
-      <div className="empty">
-        <h3>{emptyTitle}</h3>
-        <p>Cada gasto guarda quién pagó, la descripción y cómo se reparte.</p>
-      </div>
-    )
-  }
-
-  return (
-    <div className="list statement">
-      {expenses.map((e) => {
-        const personal = isPersonalExpense(e)
-        const isInstallment = Boolean(e.installmentPlanId)
-        const badge = splitBadge(e)
-        const day = e.date.slice(8, 10)
-        const payer = members.find((member) => member.id === e.paidById)
-        return (
-          <div className={`statement-row${e.provisional ? ' provisional' : ''}`} key={e.id}>
-            <div
-              className="statement-date"
-              title={formatDate(e.date)}
-              style={{ borderLeftColor: payer?.color }}
-            >
-              <strong>{day}</strong>
-              <span>{formatDate(e.date).split(' ')[1] ?? ''}</span>
-            </div>
-            <div>
-              <div className="row-title">
-                {e.description}{' '}
-                <span className={`split-badge split-${badge.kind}`} title={badge.label}>
-                  {badge.short}
-                </span>
-                {e.provisional ? <span className="chip">Provisorio</span> : null}
-                {personal ? <span className="chip">personal</span> : null}
-                {isInstallment && e.installmentNumber && e.installmentTotal ? (
-                  <span className="chip">
-                    cuota {e.installmentNumber}/{e.installmentTotal}
-                  </span>
-                ) : null}
-              </div>
-              <div className="row-meta">
-                {categoryLabel(e.category, customCategories)} · pagó {memberName(e.paidById)}
-                {e.paymentMethod ? ` · ${e.paymentMethod}` : ''}
-                {e.accountingMonth ? ` · mes ${formatMonth(e.accountingMonth)}` : ''}
-                {e.hasReceipt ? ' · con ticket' : ''}
-              </div>
-              {e.notes ? <div className="row-meta">{e.notes}</div> : null}
-              <div className="row-actions">
-                {e.hasReceipt ? <ReceiptLink expenseId={e.id} /> : null}
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => onRepeat(e)}
-                >
-                  Repetir
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => onEdit(e)}
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-danger btn-sm"
-                  onClick={() => {
-                    if (confirm('¿Borrar este gasto?')) onRemove(e.id)
-                  }}
-                >
-                  Borrar
-                </button>
-              </div>
-            </div>
-            <div className={`row-amount${e.provisional ? ' amount-muted' : ''}`}>
-              {formatMoney(e.amount, false, expenseCurrency(e, space))}
-            </div>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-function ReceiptLink({ expenseId }: { expenseId: string }) {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    let current: string | null = null
-    void loadReceiptUrl(expenseId).then((loaded) => {
-      if (!loaded) return
-      current = loaded
-      setUrl(loaded)
-    })
-    return () => {
-      if (current) URL.revokeObjectURL(current)
-    }
-  }, [expenseId])
-  if (!url) return <span className="chip">Ticket</span>
-  return (
-    <a className="btn btn-ghost btn-sm" href={url} target="_blank" rel="noreferrer">
-      Ver ticket
-    </a>
-  )
+function ExpenseList(
+  props: Parameters<typeof ExpenseCartola>[0],
+) {
+  return <ExpenseCartola {...props} />
 }
 
 function VariableIncomeRow({
@@ -1923,7 +1866,7 @@ function VariableIncomeRow({
   const [value, setValue] = useState(String(member.income || ''))
   return (
     <form
-      className="inline-control"
+      className="flex flex-wrap items-center gap-2"
       onSubmit={(event) => {
         event.preventDefault()
         const amount = parseAmount(value)
@@ -1935,11 +1878,12 @@ function VariableIncomeRow({
       <input
         type="text"
         inputMode="numeric"
+        className={INPUT_SEARCH}
         value={value}
         onChange={(event) => setValue(event.target.value)}
         aria-label={`Sueldo de ${member.name} en ${formatMonth(month)}`}
       />
-      <button type="submit" className="btn btn-primary btn-sm">
+      <button type="submit" className={BTN_PRI_SM}>
         Confirmar
       </button>
     </form>
@@ -1969,7 +1913,7 @@ function AbonoModal({
       onClose={onClose}
     >
       <form
-        className="form-grid"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           const value = parseAmount(amount)
@@ -1977,10 +1921,14 @@ function AbonoModal({
           onSave({ fromId, toId, amount: value })
         }}
       >
-        <div className="form-row">
-          <label className="field">
-            Quién transfiere
-            <select value={fromId} onChange={(event) => setFromId(event.target.value)}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-sm font-semibold text-gray-800">Quién transfiere</span>
+            <select
+              className={`${INPUT_SEARCH} mt-1.5`}
+              value={fromId}
+              onChange={(event) => setFromId(event.target.value)}
+            >
               {members.map((member) => (
                 <option key={member.id} value={member.id}>
                   {member.name}
@@ -1988,9 +1936,13 @@ function AbonoModal({
               ))}
             </select>
           </label>
-          <label className="field">
-            A quién
-            <select value={toId} onChange={(event) => setToId(event.target.value)}>
+          <label className="block">
+            <span className="text-sm font-semibold text-gray-800">A quién</span>
+            <select
+              className={`${INPUT_SEARCH} mt-1.5`}
+              value={toId}
+              onChange={(event) => setToId(event.target.value)}
+            >
               {members.map((member) => (
                 <option key={member.id} value={member.id}>
                   {member.name}
@@ -1999,21 +1951,22 @@ function AbonoModal({
             </select>
           </label>
         </div>
-        <label className="field">
-          Monto
+        <label className="block">
+          <span className="text-sm font-semibold text-gray-800">Monto</span>
           <input
             type="text"
             inputMode="decimal"
+            className={`${INPUT_SEARCH} mt-1.5`}
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             required
           />
         </label>
         <div className="modal-actions">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
+          <button type="button" className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50" onClick={onClose}>
             Cancelar
           </button>
-          <button type="submit" className="btn btn-primary">
+          <button type="submit" className={BTN_PRI}>
             Registrar abono
           </button>
         </div>

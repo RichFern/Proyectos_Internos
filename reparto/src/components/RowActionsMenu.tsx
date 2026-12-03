@@ -32,6 +32,11 @@ function useMobileSheet() {
   return mobile
 }
 
+const menuItemCls = (danger?: boolean) =>
+  `block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
+    danger ? 'text-rose hover:bg-rose/10' : 'text-gray-800 hover:bg-gray-100'
+  }`
+
 export function RowActionsMenu({ actions, detail }: Props) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -70,7 +75,7 @@ export function RowActionsMenu({ actions, detail }: Props) {
       setPanelStyle(null)
       return
     }
-    const trigger = rootRef.current?.querySelector('.row-menu-trigger')
+    const trigger = rootRef.current?.querySelector('[data-row-menu-trigger]')
     if (!trigger) return
 
     const place = () => {
@@ -108,8 +113,8 @@ export function RowActionsMenu({ actions, detail }: Props) {
     <>
       {detail ? (
         <>
-          <div className="row-menu-detail">{detail}</div>
-          <div className="row-menu-divider" role="separator" />
+          <div className="px-2 py-1">{detail}</div>
+          <div className="my-1 h-px bg-gray-100" role="separator" />
         </>
       ) : null}
       {actions.map((action) => (
@@ -117,7 +122,7 @@ export function RowActionsMenu({ actions, detail }: Props) {
           key={action.id}
           type="button"
           role="menuitem"
-          className={`row-menu-item${action.danger ? ' danger' : ''}`}
+          className={menuItemCls(action.danger)}
           onClick={() => {
             close()
             action.onClick()
@@ -129,11 +134,14 @@ export function RowActionsMenu({ actions, detail }: Props) {
     </>
   )
 
+  const panelCls =
+    'rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5'
+
   const floatingMenu =
     open && !mobileSheet
       ? createPortal(
           <div
-            className="row-menu-panel row-menu-panel-floating"
+            className={panelCls}
             id={menuId}
             role="menu"
             ref={panelRef}
@@ -160,20 +168,20 @@ export function RowActionsMenu({ actions, detail }: Props) {
     open && mobileSheet
       ? createPortal(
           <div
-            className="row-menu-sheet-backdrop"
+            className="fixed inset-0 z-[300] flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm"
             role="presentation"
             onClick={close}
           >
             <div
-              className="row-menu-sheet"
+              className="w-full max-w-lg rounded-t-2xl bg-white px-4 pb-6 pt-3 shadow-2xl"
               role="dialog"
               aria-modal="true"
               aria-labelledby={menuId}
               ref={panelRef}
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="row-menu-sheet-handle" aria-hidden />
-              <div className="row-menu-panel row-menu-panel-sheet" id={menuId} role="menu">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-gray-200" aria-hidden />
+              <div id={menuId} role="menu" className="space-y-0.5">
                 {menuBody}
               </div>
             </div>
@@ -183,10 +191,11 @@ export function RowActionsMenu({ actions, detail }: Props) {
       : null
 
   return (
-    <div className={`row-menu${open ? ' open' : ''}`} ref={rootRef}>
+    <div ref={rootRef}>
       <button
         type="button"
-        className="row-menu-trigger"
+        data-row-menu-trigger
+        className="flex h-9 w-9 items-center justify-center rounded-full text-lg font-bold text-gray-500 hover:bg-gray-100"
         aria-label="Acciones"
         aria-haspopup="menu"
         aria-expanded={open}

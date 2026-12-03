@@ -18,6 +18,16 @@ const TAGS: { id: ExpenseTag; label: string; icon: LucideIconName }[] = [
   { id: 'personal', label: 'Mío', icon: 'eye-off' },
 ]
 
+const selectCls =
+  'rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-800 outline-none focus:border-teal focus:ring-2 focus:ring-teal/20'
+
+const filterChip = (active: boolean) =>
+  `inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+    active
+      ? 'border-teal bg-teal/10 text-teal'
+      : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+  }`
+
 interface Props {
   categories: string[]
   members: Member[]
@@ -40,9 +50,13 @@ export function ExpenseFilterBar({
   const active = Boolean(filters.category || filters.paidById || filters.tag)
 
   return (
-    <div className="filter-bar" role="toolbar" aria-label="Filtros y orden">
+    <div
+      className="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center"
+      role="toolbar"
+      aria-label="Filtros y orden"
+    >
       <select
-        className="sort-select"
+        className={selectCls}
         value={sort}
         aria-label="Ordenar"
         onChange={(event) => onSort(event.target.value as ExpenseSort)}
@@ -53,13 +67,13 @@ export function ExpenseFilterBar({
           </option>
         ))}
       </select>
-      <div className="filter-scroller">
+      <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {categories.length > 1
           ? categories.map((id) => (
               <button
                 key={id}
                 type="button"
-                className={`chip${filters.category === id ? ' active' : ''}`}
+                className={filterChip(filters.category === id)}
                 onClick={() =>
                   onFilters({
                     ...filters,
@@ -67,7 +81,7 @@ export function ExpenseFilterBar({
                   })
                 }
               >
-                <CategoryIcon id={id} size={14} className="ui-icon ui-icon-inline" />
+                <CategoryIcon id={id} size={14} className="text-current" />
                 {categoryLabel(id, customCategories)}
               </button>
             ))
@@ -77,7 +91,7 @@ export function ExpenseFilterBar({
               <button
                 key={member.id}
                 type="button"
-                className={`chip${filters.paidById === member.id ? ' active' : ''}`}
+                className={filterChip(filters.paidById === member.id)}
                 onClick={() =>
                   onFilters({
                     ...filters,
@@ -93,7 +107,7 @@ export function ExpenseFilterBar({
           <button
             key={tag.id}
             type="button"
-            className={`chip${filters.tag === tag.id ? ' active' : ''}`}
+            className={filterChip(filters.tag === tag.id)}
             onClick={() =>
               onFilters({
                 ...filters,
@@ -101,7 +115,7 @@ export function ExpenseFilterBar({
               })
             }
           >
-            <AppIcon name={tag.icon} size={14} className="ui-icon ui-icon-inline" />
+            <AppIcon name={tag.icon} size={14} className="text-current" />
             {tag.label}
           </button>
         ))}
@@ -109,7 +123,7 @@ export function ExpenseFilterBar({
       {active ? (
         <button
           type="button"
-          className="btn btn-ghost btn-sm"
+          className="rounded-lg px-3 py-1.5 text-sm font-semibold text-teal hover:bg-teal/10"
           onClick={() => onFilters({})}
         >
           Limpiar
