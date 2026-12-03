@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Member, Space } from '../types'
 import type { MonthFilter } from '../lib/months'
+import { MessageCircle } from 'lucide-react'
 import {
   exportCartolaCsv,
   exportMonthCsv,
@@ -32,7 +33,7 @@ export function ShareMenu({
   memberName,
   disabled = false,
   allowExport = true,
-  triggerClassName = 'rounded-full border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100',
+  triggerClassName = 'flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all duration-200 hover:border-gray-300 hover:bg-gray-50 active:scale-95',
 }: Props) {
   const [open, setOpen] = useState(false)
   const [personId, setPersonId] = useState(members[0]?.id ?? '')
@@ -76,6 +77,7 @@ export function ShareMenu({
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
+        <MessageCircle size={16} className="text-gray-500" aria-hidden />
         WhatsApp
       </button>
       {open ? (

@@ -79,8 +79,18 @@ import { COMMON_CURRENCIES, currencyLabel, spaceCurrency } from '../lib/currency
 import { limitsFor, canAccessHistoryMonth } from '../lib/plans'
 import { presetForSpace, spaceIcon } from '../lib/spacePresets'
 import { yearSpend } from '../lib/year'
+import { TOOLBAR_ACTION } from '../lib/uiChips'
 import type { LucideIcon } from 'lucide-react'
-import { Scale, User, Wallet } from 'lucide-react'
+import {
+  Calendar,
+  Coins,
+  PieChart,
+  Scale,
+  Search,
+  SlidersHorizontal,
+  User,
+  Wallet,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 
 const SPACE_ROOT = 'flex min-w-0 flex-col gap-4 pb-24 md:pb-6'
@@ -96,8 +106,7 @@ const CHIP =
   'inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-600'
 const BTN_PRI_SM =
   'rounded-lg bg-gradient-to-r from-coral to-orange px-3 py-1.5 text-sm font-semibold text-white shadow-sm'
-const TOOLBAR_CHIP =
-  'rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50'
+const TOOLBAR_CHIP = TOOLBAR_ACTION
 const BTN_SEC_SM =
   'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50'
 const BTN_GHOST_SM =
@@ -620,6 +629,7 @@ export function SpaceView({
                 setShowBudget(true)
               }}
             >
+              <PieChart size={16} className="text-gray-500" aria-hidden />
               {!plan.features.budgets ? (
                 <LockedLabel>Presupuesto</LockedLabel>
               ) : (
@@ -628,6 +638,7 @@ export function SpaceView({
             </button>
           ) : null}
           <button type="button" className={TOOLBAR_CHIP} onClick={() => setShowYear(true)}>
+            <Calendar size={16} className="text-gray-500" aria-hidden />
             El año
           </button>
           <ShareMenu
@@ -655,6 +666,7 @@ export function SpaceView({
                 : 'Multimoneda — disponible en Premium'
             }
           >
+            <Coins size={16} className="text-gray-500" aria-hidden />
             {!plan.features.multipleCurrencies ? (
               <LockedLabel>{currency}</LockedLabel>
             ) : (
@@ -663,10 +675,13 @@ export function SpaceView({
           </button>
           <button
             type="button"
-            className={`${TOOLBAR_CHIP}${showSearch || query ? ' bg-gray-200 text-gray-900' : ''}`}
+            className={`${TOOLBAR_CHIP}${
+              showSearch || query ? ' border-gray-300 bg-gray-50 text-gray-900' : ''
+            }`}
             onClick={() => setShowSearch((open) => !open)}
             aria-label="Buscar"
           >
+            <Search size={16} className="text-gray-500" aria-hidden />
             Buscar
           </button>
         </div>
@@ -676,6 +691,7 @@ export function SpaceView({
           aria-expanded={toolbarExpanded}
           onClick={() => setToolbarExpanded((open) => !open)}
         >
+          <SlidersHorizontal size={16} className="text-gray-500" aria-hidden />
           {toolbarExpanded ? 'Menos' : 'Más'}
         </button>
         {showSearch || query ? (
