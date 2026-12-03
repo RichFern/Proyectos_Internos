@@ -81,12 +81,6 @@ import { presetForSpace, spaceIcon } from '../lib/spacePresets'
 import { yearSpend } from '../lib/year'
 
 const SPACE_ROOT = 'flex min-w-0 flex-col gap-4 pb-24 md:pb-6'
-const TAB_BAR =
-  'flex space-x-2 overflow-x-auto rounded-lg bg-gray-100 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-const tabBtn = (active: boolean) =>
-  active
-    ? 'shrink-0 rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm'
-    : 'shrink-0 rounded-md px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900'
 const SUMMARY_CARD =
   'flex flex-col gap-2 rounded-xl border border-gray-100 bg-white p-5 shadow-sm'
 const SECTION = 'mt-6 flex flex-wrap items-center justify-between gap-2'
@@ -688,7 +682,10 @@ export function SpaceView({
         ) : null}
       </div>
 
-      <nav className={TAB_BAR} aria-label="Secciones">
+      <nav
+        className="mb-6 flex w-full space-x-2 overflow-x-auto rounded-xl bg-gray-100/80 p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        aria-label="Secciones"
+      >
         {(
           [
             ['resumen', 'Resumen'],
@@ -700,7 +697,11 @@ export function SpaceView({
           <button
             key={id}
             type="button"
-            className={tabBtn(tab === id)}
+            className={
+              tab === id
+                ? 'whitespace-nowrap rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-900 shadow-sm'
+                : 'whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium text-gray-500'
+            }
             onClick={() => setTab(id)}
           >
             {label}
