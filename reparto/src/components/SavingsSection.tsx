@@ -16,6 +16,7 @@ import { SavingsBarChart } from './SavingsBarChart'
 import { SavingsDepositModal } from './SavingsDepositModal'
 import { ModalFormActions } from './ModalFormActions'
 import {
+  BTN_DANGER_SOFT,
   MODAL_BTN_CANCEL,
   MODAL_FIELD,
   MODAL_FOOTER,
@@ -575,7 +576,7 @@ function GoalDetailModal({
       <div className={`${MODAL_FOOTER} justify-between`}>
         <button
           type="button"
-          className="rounded-xl px-4 py-2.5 text-sm font-medium text-rose hover:bg-rose/10"
+          className={BTN_DANGER_SOFT}
           onClick={onRemove}
         >
           Eliminar meta

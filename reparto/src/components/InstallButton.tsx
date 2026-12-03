@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Modal } from './Modal'
 import { ModalFormActions } from './ModalFormActions'
+import { UI_CHIP } from '../lib/uiChips'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -49,7 +50,7 @@ export function InstallButton() {
 
   return (
     <>
-      <button type="button" className="btn btn-secondary btn-sm" onClick={install}>
+      <button type="button" className={UI_CHIP} onClick={install}>
         Instalar app
       </button>
       {showHelp ? (

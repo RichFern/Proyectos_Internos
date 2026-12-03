@@ -10,11 +10,16 @@ import {
 } from '../lib/userPreferences'
 import { ModalFormActions } from './ModalFormActions'
 import {
+  BTN_DANGER_SOFT,
   MODAL_FIELD,
   MODAL_FORM,
   MODAL_INPUT,
   MODAL_LABEL,
+  SETTINGS_BLOCK,
 } from './modalForm'
+
+const IDENTITY_BTN =
+  'w-full rounded-xl border border-gray-200 bg-white py-2.5 font-medium text-gray-700 shadow-sm hover:bg-gray-50'
 
 interface Props {
   onClose: () => void
@@ -32,12 +37,6 @@ interface Props {
   onOpenHousehold?: () => void
   onOpenPlans?: () => void
 }
-
-const SECTION_BOX =
-  'mb-4 flex flex-col gap-4 rounded-xl border border-gray-100 bg-gray-50 p-4'
-
-const IDENTITY_BTN =
-  'w-full rounded-lg border border-gray-200 bg-white py-2.5 font-medium text-gray-700 shadow-sm'
 
 export function PrivacyModal({
   onClose,
@@ -91,7 +90,7 @@ export function PrivacyModal({
       <form className={MODAL_FORM} onSubmit={onFormSubmit}>
       {auth.cloudEnabled ? (
         <>
-          <div className={SECTION_BOX}>
+          <div className={`${SETTINGS_BLOCK} flex flex-col gap-4`}>
             <h4 className="text-sm font-semibold text-gray-900">Perfil y cuenta Google</h4>
             <p className="text-sm text-gray-500">
               Sesión: <strong className="text-gray-800">{auth.user?.email ?? '—'}</strong>
@@ -151,7 +150,7 @@ export function PrivacyModal({
             ) : null}
             <button
               type="button"
-              className={IDENTITY_BTN}
+              className={BTN_DANGER_SOFT}
               onClick={() => void auth.signOut()}
             >
               Cerrar sesión Google
@@ -159,7 +158,7 @@ export function PrivacyModal({
           </div>
         </>
       ) : (
-        <div className={SECTION_BOX}>
+        <div className={`${SETTINGS_BLOCK} flex flex-col gap-4`}>
           <h4 className="text-sm font-semibold text-gray-900">Identidad local</h4>
           <p className="text-sm text-gray-500">
             Los datos de esta vista se guardan solo en este navegador.
@@ -170,14 +169,14 @@ export function PrivacyModal({
             </button>
           ) : null}
           {onLocalSignOut ? (
-            <button type="button" className={IDENTITY_BTN} onClick={onLocalSignOut}>
+            <button type="button" className={BTN_DANGER_SOFT} onClick={onLocalSignOut}>
               Cerrar sesión
             </button>
           ) : null}
         </div>
       )}
 
-      <div className={SECTION_BOX}>
+      <div className={`${SETTINGS_BLOCK} flex flex-col gap-4`}>
         <h4 className="text-sm font-semibold text-gray-900">Moneda habitual</h4>
         <p className="text-sm text-gray-500">
           Actualmente: <strong className="text-gray-800">{loadUserPreferences().defaultCurrency}</strong>.

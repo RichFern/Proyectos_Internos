@@ -1,15 +1,9 @@
 import { useState } from 'react'
 import type { Household, PlanTier, UserProfile } from '../types'
-import {
-  PLAN_COPY,
-  PLAN_FEATURE_LIST,
-  PLAN_LIMITS,
-  PLAN_PRICING,
-  formatPlanCap,
-  formatPlanUsage,
-} from '../lib/plans'
+import { PLAN_LIMITS, formatPlanCap, formatPlanUsage } from '../lib/plans'
 import { PricingComparison } from './PricingComparison'
 import { Modal } from './Modal'
+import { UI_CHIP } from '../lib/uiChips'
 
 interface Props {
   household: Household | null
@@ -97,13 +91,13 @@ export function PlanScreen({
       wide
     >
       {previewTier ? (
-        <div className="plan-preview-banner">
+        <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
           <strong>Modo prueba activo:</strong> estás viendo el plan{' '}
-          {PLAN_LIMITS[previewTier].label}. No cambia el cobro ni el hogar en la nube
-          hasta que haya pago o un admin lo aplique.
+          {PLAN_LIMITS[previewTier].label}. No cambia el cobro ni el hogar en la nube hasta que
+          haya pago o un admin lo aplique.
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className={`${UI_CHIP} mt-3`}
             onClick={() => {
               onPreviewPlan(null)
               setMessage('Vista previa desactivada. Volviste al plan del hogar.')
@@ -114,97 +108,42 @@ export function PlanScreen({
         </div>
       ) : null}
 
-      <p className="hint">
+      <p className="mb-4 text-sm text-gray-500">
         El plan se sincroniza en todos tus dispositivos desde el hogar en la nube.
         {allowPreview
           ? ' En local puedes probar planes sin pagar.'
           : ' El cobro con Mercado Pago y Stripe llegará pronto.'}
       </p>
 
-      <div className="plan-status-bar">
+      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-sm text-gray-700">
         <span>
-          Plan en uso ahora: <strong>{currentLimits.label}</strong>
+          Plan en uso ahora: <strong className="text-gray-900">{currentLimits.label}</strong>
         </span>
         {householdTier && householdTier !== effectiveTier ? (
-          <span className="plan-status-note">
-            Hogar en nube: {PLAN_LIMITS[householdTier].label}
+          <span className="text-gray-500">
+            · Hogar en nube: {PLAN_LIMITS[householdTier].label}
           </span>
         ) : null}
       </div>
 
-      <div className="plan-cards plan-cards-checkout">
-        {Object.values(PLAN_LIMITS).map((item) => {
-          const copy = PLAN_COPY[item.tier]
-          const pricing = PLAN_PRICING[item.tier]
-          const features = PLAN_FEATURE_LIST[item.tier]
-          const active = item.tier === effectiveTier
-          const householdActive = item.tier === householdTier
-          return (
-            <article
-              className={`plan-card plan-card-rich${active ? ' active' : ''}`}
-              key={item.tier}
-            >
-              <div className="plan-card-top">
-                <strong>{item.label}</strong>
-                <span className="plan-price">{pricing.priceLabel}</span>
-                <span className="plan-price-note">{pricing.priceNote}</span>
-              </div>
-              <span className="plan-intended">{copy.intendedFor}</span>
-              <p className="plan-summary">{item.tagline}</p>
-              <ul className="plan-feature-list">
-                {features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-              <div className="plan-card-badges">
-                {active ? <span className="chip">En uso ahora</span> : null}
-                {householdActive ? <span className="chip chip-muted">Plan del hogar</span> : null}
-              </div>
-              <div className="plan-card-actions">
-                {!active && allowPreview ? (
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    disabled={busy}
-                    onClick={() => tryPlan(item.tier)}
-                  >
-                    Probar plan
-                  </button>
-                ) : null}
-                {!active && !allowPreview && !canAssignPlan ? (
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    disabled={busy || item.tier === 'personal'}
-                    onClick={() =>
-                      setMessage(
-                        'Pronto podrás pagar con Mercado Pago. Mientras tanto, un admin puede aplicar el plan al hogar.',
-                      )
-                    }
-                  >
-                    Contratar {item.label}
-                  </button>
-                ) : null}
-                {canAssignPlan && onAssignPlan && household && !householdActive ? (
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    disabled={busy}
-                    onClick={() => void assignPlan(item.tier)}
-                  >
-                    Aplicar al hogar
-                  </button>
-                ) : null}
-              </div>
-            </article>
+      <h3 className="px-4 text-base font-bold text-gray-900">Comparativa de planes</h3>
+      <PricingComparison
+        effectiveTier={effectiveTier}
+        householdTier={householdTier}
+        allowPreview={allowPreview}
+        canAssignPlan={canAssignPlan}
+        busy={busy}
+        onTryPlan={tryPlan}
+        onAssignPlan={(tier) => void assignPlan(tier)}
+        onContractHint={() =>
+          setMessage(
+            'Pronto podrás pagar con Mercado Pago. Mientras tanto, un admin puede aplicar el plan al hogar.',
           )
-        })}
-      </div>
-
-      <PricingComparison effectiveTier={effectiveTier} />
+        }
+      />
 
       {profile ? (
-        <p className="hint">
+        <p className="mt-4 px-4 text-sm text-gray-500">
           Cuenta: {profile.displayName || profile.email}
           {household
             ? ` · ${formatPlanUsage(household.memberEmails.length, currentLimits.maxMembers)} integrantes · ${formatPlanUsage(spaceCount, currentLimits.maxSpaces)} espacios`
@@ -212,11 +151,13 @@ export function PlanScreen({
         </p>
       ) : null}
 
-      {message ? <p className="hint plan-message">{message}</p> : null}
+      {message ? (
+        <p className="mt-2 px-4 text-sm font-medium text-teal">{message}</p>
+      ) : null}
 
       <button
         type="button"
-        className="mt-6 w-full rounded-xl bg-gray-900 py-3 text-base font-semibold text-white hover:bg-gray-800"
+        className="mx-4 mt-6 w-[calc(100%-2rem)] rounded-xl bg-gray-900 py-3 text-base font-semibold text-white hover:bg-gray-800"
         onClick={onClose}
       >
         Listo

@@ -102,7 +102,7 @@ const BTN_DANGER_SM =
 const MEMBER_BTN_EDIT =
   'rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50'
 const MEMBER_BTN_REMOVE =
-  'rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-coral hover:bg-gray-50'
+  'rounded-full border border-red-100 bg-red-50 px-4 py-1.5 text-sm font-medium text-red-600 hover:bg-red-100'
 const BTN_PRI =
   'rounded-lg bg-gradient-to-r from-coral to-orange px-4 py-3 text-sm font-bold text-white shadow-sm'
 const INPUT_SEARCH =

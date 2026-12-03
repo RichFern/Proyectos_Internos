@@ -44,3 +44,10 @@ export const MODAL_BTN_PRIMARY =
   'rounded-xl bg-coral-500 px-5 py-2.5 font-medium text-white shadow-sm hover:bg-coral-600 disabled:cursor-not-allowed disabled:opacity-50'
 
 export const MODAL_HINT = 'text-sm text-gray-500'
+
+/** Bloques de configuración en Ajustes / identidad. */
+export const SETTINGS_BLOCK =
+  'mb-4 rounded-2xl border border-gray-100 bg-gray-50 p-5'
+
+export const BTN_DANGER_SOFT =
+  'w-full rounded-xl bg-red-50 px-5 py-2.5 font-medium text-red-600 transition-colors hover:bg-red-100'

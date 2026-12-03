@@ -1,79 +1,120 @@
-import { PLAN_LIMITS, PRICING_TABLE_ROWS, type PricingCellValue } from '../lib/plans'
+import {
+  PLAN_COPY,
+  PLAN_FEATURE_LIST,
+  PLAN_LIMITS,
+  PLAN_PRICING,
+} from '../lib/plans'
 import type { PlanTier } from '../types'
-import { UiCheck, UiExcluded } from './AppIcon'
+import { UiCheck } from './AppIcon'
+import { UI_CHIP } from '../lib/uiChips'
 
 interface Props {
   effectiveTier?: PlanTier
+  householdTier?: PlanTier | null
+  allowPreview?: boolean
+  canAssignPlan?: boolean
+  busy?: boolean
+  onTryPlan?: (tier: PlanTier) => void
+  onAssignPlan?: (tier: PlanTier) => void
+  onContractHint?: (tier: PlanTier) => void
 }
 
-const thHead =
-  'bg-gray-50 p-4 text-left text-sm font-semibold text-gray-800 first:rounded-tl-xl last:rounded-tr-xl'
-
-const thRow = 'border-b border-gray-100 p-4 text-left text-sm font-medium text-gray-700'
-
-const tdCell = 'border-b border-gray-100 p-4 text-sm text-gray-800'
-
-const activeCol = 'bg-teal/5'
-
-function PricingCell({ value }: { value: PricingCellValue }) {
-  if (value.kind === 'text') {
-    return <span className="text-gray-800">{value.value}</span>
-  }
-  if (value.kind === 'included') {
-    return <UiCheck size={20} className="text-teal" aria-label="Incluido" />
-  }
-  return <UiExcluded className="text-gray-300" aria-label="No incluido" />
-}
-
-export function PricingComparison({ effectiveTier }: Props) {
+export function PricingComparison({
+  effectiveTier,
+  householdTier,
+  allowPreview = false,
+  canAssignPlan = false,
+  busy = false,
+  onTryPlan,
+  onAssignPlan,
+  onContractHint,
+}: Props) {
   const tiers = Object.values(PLAN_LIMITS)
 
   return (
-    <div className="mt-4">
-      <h3 className="mb-3 text-base font-bold text-gray-900">Comparativa de planes</h3>
-      <div className="overflow-x-auto rounded-xl border border-gray-200">
-        <table className="w-full border-collapse text-left">
-          <thead>
-            <tr>
-              <th scope="col" className={thHead}>
-                Función
-              </th>
-              {tiers.map((plan) => (
-                <th
-                  scope="col"
-                  key={plan.tier}
-                  className={`${thHead} ${plan.tier === effectiveTier ? activeCol : ''}`}
-                >
-                  <span className="block">{plan.label}</span>
-                  <span className="mt-0.5 block text-xs font-normal text-gray-500">
-                    {plan.tagline}
-                  </span>
-                </th>
+    <div className="grid grid-cols-1 gap-6 p-4 md:grid-cols-3">
+      {tiers.map((item) => {
+        const copy = PLAN_COPY[item.tier]
+        const pricing = PLAN_PRICING[item.tier]
+        const features = PLAN_FEATURE_LIST[item.tier]
+        const active = item.tier === effectiveTier
+        const householdActive = item.tier === householdTier
+        const premium = item.tier === 'plus'
+
+        return (
+          <article
+            key={item.tier}
+            className={`flex flex-col rounded-3xl border bg-white p-6 shadow-sm ${
+              premium
+                ? 'border-2 border-teal-500 shadow-md'
+                : 'border-gray-100'
+            }`}
+          >
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-teal">
+              {premium ? 'Recomendado' : copy.intendedFor}
+            </span>
+            <h3 className="text-xl font-bold text-gray-900">{item.label}</h3>
+            <p className="mt-1 text-3xl font-bold tabular-nums text-gray-900">
+              {pricing.priceLabel}
+            </p>
+            <p className="text-sm text-gray-500">{pricing.priceNote}</p>
+            <p className="mt-2 text-sm text-gray-600">{item.tagline}</p>
+
+            <ul className="mt-4 flex flex-1 flex-col gap-2.5">
+              {features.map((feature) => (
+                <li key={feature} className="flex items-start gap-2 text-sm text-gray-700">
+                  <UiCheck size={18} className="mt-0.5 shrink-0 text-teal" aria-hidden />
+                  <span>{feature}</span>
+                </li>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {PRICING_TABLE_ROWS.map((row) => (
-              <tr key={row.id}>
-                <th scope="row" className={thRow}>
-                  {row.label}
-                </th>
-                <td
-                  className={`${tdCell} ${effectiveTier === 'personal' ? activeCol : ''}`}
+            </ul>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {active ? (
+                <span className={`${UI_CHIP} border-teal/30 bg-teal/5 text-teal`}>
+                  En uso ahora
+                </span>
+              ) : null}
+              {householdActive ? (
+                <span className={`${UI_CHIP} text-gray-600`}>Plan del hogar</span>
+              ) : null}
+            </div>
+
+            <div className="mt-4 flex flex-col gap-2">
+              {!active && allowPreview && onTryPlan ? (
+                <button
+                  type="button"
+                  className="w-full rounded-2xl bg-gray-900 py-3 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
+                  disabled={busy}
+                  onClick={() => onTryPlan(item.tier)}
                 >
-                  <PricingCell value={row.personal} />
-                </td>
-                <td className={`${tdCell} ${effectiveTier === 'family' ? activeCol : ''}`}>
-                  <PricingCell value={row.family} />
-                </td>
-                <td className={`${tdCell} ${effectiveTier === 'plus' ? activeCol : ''}`}>
-                  <PricingCell value={row.plus} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                  Probar plan
+                </button>
+              ) : null}
+              {!active && !allowPreview && !canAssignPlan && onContractHint ? (
+                <button
+                  type="button"
+                  className="w-full rounded-2xl bg-gray-900 py-3 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
+                  disabled={busy || item.tier === 'personal'}
+                  onClick={() => onContractHint(item.tier)}
+                >
+                  Contratar {item.label}
+                </button>
+              ) : null}
+              {canAssignPlan && onAssignPlan && !householdActive ? (
+                <button
+                  type="button"
+                  className="w-full rounded-2xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-50"
+                  disabled={busy}
+                  onClick={() => onAssignPlan(item.tier)}
+                >
+                  Aplicar al hogar
+                </button>
+              ) : null}
+            </div>
+          </article>
+        )
+      })}
     </div>
   )
 }
