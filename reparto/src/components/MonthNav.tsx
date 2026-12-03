@@ -209,7 +209,9 @@ export function MonthNav({
 }
 
 function CountBadge({ count }: { count: number }) {
-  if (!count) return <span className="text-xs text-gray-400">—</span>
+  if (!count) {
+    return <span className="text-xs text-gray-400">Sin gastos</span>
+  }
   return (
     <span className="text-xs text-gray-500">
       {count} {count === 1 ? 'gasto' : 'gastos'}

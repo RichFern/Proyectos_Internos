@@ -1,3 +1,4 @@
+import { ReceiptText } from 'lucide-react'
 import type { Expense, Member, Space } from '../types'
 import { expenseCurrency } from '../lib/currency'
 import { formatDate, formatMoney } from '../lib/format'
@@ -31,10 +32,16 @@ export function ExpenseCartola({
 }: Props) {
   if (!expenses.length) {
     return (
-      <div className="rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center shadow-sm">
-        <h3 className="text-base font-semibold text-gray-900">{emptyTitle}</h3>
-        <p className="mt-2 text-sm text-gray-500">
-          La cartola muestra concepto, fecha y quién pagó.
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-gray-100 bg-gray-50/50 p-10 text-center">
+        <ReceiptText
+          className="mb-4 h-12 w-12 text-teal-300"
+          strokeWidth={1.25}
+          aria-hidden
+        />
+        <h3 className="text-lg font-bold text-gray-900">{emptyTitle}</h3>
+        <p className="mt-1 max-w-sm text-sm text-gray-500">
+          Toca el botón <strong className="font-semibold text-gray-700">+</strong>{' '}
+          para registrar un gasto. La cartola mostrará concepto, fecha y quién pagó.
         </p>
       </div>
     )
@@ -108,7 +115,10 @@ export function ExpenseCartola({
       >
         <div className="flex flex-col">
           <span className="text-sm font-semibold text-gray-900">Total del período</span>
-          <span className="text-xs text-gray-500">{expenses.length} movimientos</span>
+          <span className="text-xs text-gray-500">
+            {expenses.length}{' '}
+            {expenses.length === 1 ? 'movimiento' : 'movimientos'}
+          </span>
         </div>
         <span className="text-xl font-bold tabular-nums text-gray-900">
           {formatMoney(total, false, currency)}

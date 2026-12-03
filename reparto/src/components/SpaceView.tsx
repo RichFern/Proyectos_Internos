@@ -82,7 +82,9 @@ import { yearSpend } from '../lib/year'
 import { TOOLBAR_ACTION } from '../lib/uiChips'
 import type { LucideIcon } from 'lucide-react'
 import {
+  BarChart3,
   Calendar,
+  CheckCircle2,
   Coins,
   PieChart,
   Scale,
@@ -101,7 +103,9 @@ const SUMMARY_AMOUNT =
 const SECTION = 'mt-6 flex flex-wrap items-center justify-between gap-2'
 const H2 = 'text-lg font-bold text-gray-900'
 const EMPTY =
-  'rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center shadow-sm'
+  'flex flex-col items-center justify-center rounded-2xl border border-gray-100 bg-gray-50/60 p-10 text-center'
+const AMANO_CHIP =
+  'inline-block rounded-lg bg-emerald-100 px-3 py-1 text-xl font-bold text-emerald-700'
 const CHIP =
   'inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-600'
 const BTN_PRI_SM =
@@ -327,6 +331,10 @@ export function SpaceView({
   const yearRows = useMemo(
     () => yearSpend(accessibleSpace.expenses, (month === 'all' ? currentMonth() : month).slice(0, 4)),
     [accessibleSpace.expenses, month],
+  )
+  const yearHasSpend = useMemo(
+    () => yearRows.some((row) => row.amount > 0),
+    [yearRows],
   )
 
   const settlementRecords = useMemo(
@@ -764,8 +772,10 @@ export function SpaceView({
                 <p className="text-sm font-medium text-gray-500">Saldo final</p>
                 {settlements.length === 0 ? (
                   <>
-                    <span className={`${SUMMARY_AMOUNT} text-teal`}>A mano</span>
-                    <p className="text-sm text-gray-500">Nadie debe dinero este período</p>
+                    <span className={AMANO_CHIP}>A mano</span>
+                    <p className="mt-2 text-sm text-gray-500">
+                      Nadie debe dinero este período
+                    </p>
                   </>
                 ) : (
                   <>
@@ -792,35 +802,42 @@ export function SpaceView({
                 <strong className="text-gray-900">Así va el año</strong>
                 <span className="text-sm text-gray-500">Compara meses y mira el gráfico</span>
               </span>
-              <span className="flex h-12 items-end gap-1" aria-hidden>
-                {yearRows.map((row) => {
-                  const max = Math.max(1, ...yearRows.map((item) => item.amount))
-                  const active =
-                    row.month === (month === 'all' ? currentMonth() : month)
-                  return (
-                    <span
-                      key={row.month}
-                      className={`w-2 rounded-t-sm ${active ? 'bg-teal' : 'bg-gray-200'}`}
-                      style={{ height: `${Math.max(12, (row.amount / max) * 100)}%` }}
-                    />
-                  )
-                })}
-              </span>
+              {yearHasSpend ? (
+                <span className="flex h-12 items-end gap-1" aria-hidden>
+                  {yearRows.map((row) => {
+                    const max = Math.max(1, ...yearRows.map((item) => item.amount))
+                    const active =
+                      row.month === (month === 'all' ? currentMonth() : month)
+                    return (
+                      <span
+                        key={row.month}
+                        className={`w-2 rounded-t-sm ${active ? 'bg-teal' : 'bg-gray-200'}`}
+                        style={{ height: `${Math.max(12, (row.amount / max) * 100)}%` }}
+                      />
+                    )
+                  })}
+                </span>
+              ) : (
+                <span className="flex max-w-[11rem] flex-col items-center gap-2 text-center sm:items-end sm:text-right">
+                  <BarChart3
+                    className="h-12 w-12 shrink-0 text-gray-200"
+                    strokeWidth={1.25}
+                    aria-hidden
+                  />
+                  <span className="text-xs leading-snug text-gray-500 sm:text-sm">
+                    Registra tu primer gasto para ver las tendencias del año
+                  </span>
+                </span>
+              )}
             </button>
 
             <div className={`${SECTION} mt-5`}>
               <h2 className={H2}>Cómo saldar este mes</h2>
             </div>
             {space.members.length === 0 || scopedSpace.expenses.length === 0 ? (
-              <div className={EMPTY}>
-                <h3>Sin saldos todavía</h3>
-                <p>Cuando haya gastos en {monthLabel}, aquí verás cómo equilibrar.</p>
-              </div>
+              <SettleNoExpensesEmpty monthLabel={monthLabel} />
             ) : settlements.length === 0 ? (
-              <div className={EMPTY}>
-                <h3>Están a mano</h3>
-                <p>No hay transferencias pendientes en este período.</p>
-              </div>
+              <SettleAllClearEmpty />
             ) : (
               <div className="flex flex-col gap-2">
                 {settlements.map((s) => (
@@ -886,8 +903,13 @@ export function SpaceView({
             </div>
             {cats.length === 0 ? (
               <div className={EMPTY}>
-                <h3>Sin gastos en {monthLabel}</h3>
-                <p>Cambia de mes o registra un gasto nuevo.</p>
+                <h3 className="text-lg font-bold text-gray-900">
+                  Nada registrado en {monthLabel}
+                </h3>
+                <p className="mt-1 max-w-sm text-sm text-gray-500">
+                  Anota tu primer gasto con el botón <strong>+</strong> y aquí verás
+                  cómo se reparte por categoría.
+                </p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -957,7 +979,7 @@ export function SpaceView({
               onEdit={(e) => setExpenseModal({ mode: 'edit', expense: e })}
               onRepeat={(e) => setExpenseModal({ mode: 'repeat', expense: e })}
               onRemove={onRemoveExpense}
-              emptyTitle={`Sin gastos en ${monthLabel}`}
+              emptyTitle={`Sin movimientos en ${monthLabel}`}
             />
           </>
         ) : null}
@@ -1605,10 +1627,7 @@ export function SpaceView({
                   </button>
                 </div>
                 {settlements.length === 0 ? (
-                  <div className={EMPTY}>
-                    <h3>Están a mano</h3>
-                    <p>No hay deudas pendientes en este período.</p>
-                  </div>
+                  <SettleAllClearEmpty />
                 ) : (
                   <div className="flex flex-col gap-2">
                     {settlements.map((s) => (
@@ -1877,6 +1896,31 @@ export function SpaceView({
           </div>
         </Modal>
       ) : null}
+    </div>
+  )
+}
+
+function SettleAllClearEmpty() {
+  return (
+    <div className="mt-4 flex flex-col items-center justify-center rounded-3xl border border-teal-100 bg-teal-50/50 p-10 text-center">
+      <CheckCircle2 className="mb-4 h-16 w-16 text-teal-400" aria-hidden />
+      <h3 className="text-lg font-bold text-gray-900">¡Todo al día!</h3>
+      <p className="mt-1 text-gray-500">
+        No hay deudas pendientes en este período. Disfruta tu tranquilidad.
+      </p>
+    </div>
+  )
+}
+
+function SettleNoExpensesEmpty({ monthLabel }: { monthLabel: string }) {
+  return (
+    <div className="mt-4 flex flex-col items-center justify-center rounded-3xl border border-gray-100 bg-white p-10 text-center shadow-sm">
+      <Wallet className="mb-4 h-14 w-14 text-gray-200" strokeWidth={1.25} aria-hidden />
+      <h3 className="text-lg font-bold text-gray-900">Aún no hay gastos</h3>
+      <p className="mt-1 max-w-sm text-gray-500">
+        Cuando registres algo en {monthLabel}, aquí veremos juntos cómo saldar entre
+        todos.
+      </p>
     </div>
   )
 }
