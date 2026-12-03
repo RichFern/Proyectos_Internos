@@ -108,40 +108,48 @@ export function BudgetModal({
         </label>
 
         {settings.type === 'category' ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             {status.map((item) => (
-              <div className={MODAL_FIELD} key={item.category}>
-                <label className={MODAL_LABEL} htmlFor={`budget-${item.category}`}>
-                  {item.label}
-                </label>
-                <input
-                  id={`budget-${item.category}`}
-                  type="number"
-                  min={0}
-                  step={1000}
-                  className={MODAL_INPUT}
-                  placeholder="Sin tope"
-                  value={item.limit ?? ''}
-                  onChange={(event) => {
-                    const value = event.target.value
-                      ? Number(event.target.value)
-                      : null
-                    onSetCategory(month, item.category, value)
-                    if (settings.recurring) {
-                      const defaults = { ...(settings.defaultByCategory ?? {}) }
-                      if (value == null || value <= 0) delete defaults[item.category]
-                      else defaults[item.category] = value
-                      update({ defaultByCategory: defaults })
-                    }
-                  }}
-                />
+              <div
+                key={item.category}
+                className="flex flex-col gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <label
+                    className="shrink-0 text-sm font-semibold text-gray-800"
+                    htmlFor={`budget-${item.category}`}
+                  >
+                    {item.label}
+                  </label>
+                  <input
+                    id={`budget-${item.category}`}
+                    type="number"
+                    min={0}
+                    step={1000}
+                    className={`${MODAL_INPUT} w-full max-w-[9rem] bg-white py-2 text-sm`}
+                    placeholder="Sin tope"
+                    value={item.limit ?? ''}
+                    onChange={(event) => {
+                      const value = event.target.value
+                        ? Number(event.target.value)
+                        : null
+                      onSetCategory(month, item.category, value)
+                      if (settings.recurring) {
+                        const defaults = { ...(settings.defaultByCategory ?? {}) }
+                        if (value == null || value <= 0) delete defaults[item.category]
+                        else defaults[item.category] = value
+                        update({ defaultByCategory: defaults })
+                      }
+                    }}
+                  />
+                </div>
                 <span
-                  className={`text-sm tabular-nums ${
+                  className={`text-xs tabular-nums ${
                     item.over ? 'font-semibold text-rose' : 'text-gray-500'
                   }`}
                 >
-                  {formatMoney(item.spent)}
-                  {item.limit ? ` · ${Math.round((item.percent ?? 0) * 100)}%` : ''}
+                  Gastado {formatMoney(item.spent)}
+                  {item.limit ? ` · ${Math.round((item.percent ?? 0) * 100)}% del tope` : ''}
                 </span>
               </div>
             ))}

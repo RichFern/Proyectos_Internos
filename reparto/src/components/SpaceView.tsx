@@ -99,6 +99,10 @@ const BTN_GHOST_SM =
   'rounded-lg px-3 py-1.5 text-sm font-semibold text-gray-600 hover:bg-gray-100'
 const BTN_DANGER_SM =
   'rounded-lg border border-rose/30 bg-rose/5 px-3 py-1.5 text-sm font-semibold text-rose'
+const MEMBER_BTN_EDIT =
+  'rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50'
+const MEMBER_BTN_REMOVE =
+  'rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-coral hover:bg-gray-50'
 const BTN_PRI =
   'rounded-lg bg-gradient-to-r from-coral to-orange px-4 py-3 text-sm font-bold text-white shadow-sm'
 const INPUT_SEARCH =
@@ -1201,14 +1205,17 @@ export function SpaceView({
                   )
                   const shareMember = balances.find((b) => b.memberId === m.id)
                   return (
-                    <div className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm" key={m.id}>
+                    <div
+                      className="flex flex-wrap items-start gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-nowrap"
+                      key={m.id}
+                    >
                       <div
                         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
                         style={{ background: m.color }}
                       >
                         {m.name.slice(0, 1).toUpperCase()}
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="font-semibold text-gray-900">{m.name}</div>
                         <div className="text-sm text-gray-500">
                           {preset.requiresIncome ? (
@@ -1243,34 +1250,36 @@ export function SpaceView({
                             />
                           </div>
                         ) : null}
-                        <div className="ml-auto flex shrink-0 gap-2">
-                          <button
-                            type="button"
-                            className={BTN_GHOST_SM}
-                            onClick={() => setMemberModal(m)}
-                          >
-                            Editar
-                          </button>
-                          <button
-                            type="button"
-                            className={BTN_DANGER_SM}
-                            onClick={() => {
-                              if (
-                                confirm(
-                                  `¿Quitar a ${m.name}? También se borran sus pagos.`,
-                                )
-                              ) {
-                                onRemoveMember(m.id)
-                              }
-                            }}
-                          >
-                            Quitar
-                          </button>
-                        </div>
                       </div>
                       {preset.requiresIncome ? (
-                        <div className="text-base font-bold tabular-nums text-gray-900">{money(monthIncome)}</div>
+                        <div className="w-full text-base font-bold tabular-nums text-gray-900 sm:w-auto sm:text-right">
+                          {money(monthIncome)}
+                        </div>
                       ) : null}
+                      <div className="flex w-full shrink-0 gap-2 sm:ml-auto sm:w-auto">
+                        <button
+                          type="button"
+                          className={MEMBER_BTN_EDIT}
+                          onClick={() => setMemberModal(m)}
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          className={MEMBER_BTN_REMOVE}
+                          onClick={() => {
+                            if (
+                              confirm(
+                                `¿Quitar a ${m.name}? También se borran sus pagos.`,
+                              )
+                            ) {
+                              onRemoveMember(m.id)
+                            }
+                          }}
+                        >
+                          Quitar
+                        </button>
+                      </div>
                     </div>
                   )
                 })}
