@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import type { LocalIdentity } from '../lib/identity'
 import { resolveDefaultCurrency } from '../lib/userPreferences'
 import { Modal } from './Modal'
-import { CurrencyField } from './CurrencyField'
+import { CurrencyField, ONBOARDING_FIELD_CLASS, ONBOARDING_SAVE_CLASS } from './CurrencyField'
 
 interface Props {
   initial?: LocalIdentity | null
@@ -35,45 +35,60 @@ export function IdentitySetupModal({ initial, required, onSave, onClose }: Props
       subtitle="Para espacios personales y elegir tu moneda habitual"
       onClose={required ? () => {} : onClose ?? (() => {})}
     >
-      <form className="form-grid" onSubmit={submit} noValidate autoComplete="off">
-        <label className="field">
-          Tu nombre
+      <form className="mt-4 flex flex-col gap-5" onSubmit={submit} noValidate autoComplete="off">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-gray-800" htmlFor="identity-name">
+            Tu nombre
+          </label>
           <input
+            id="identity-name"
+            className={ONBOARDING_FIELD_CLASS}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ej. Patricia"
             required
             autoFocus
           />
-        </label>
-        <label className="field">
-          Email (opcional)
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-semibold text-gray-800" htmlFor="identity-email">
+            Email (opcional)
+          </label>
           <input
+            id="identity-email"
             type="email"
+            className={ONBOARDING_FIELD_CLASS}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Si lo cargas, identifica mejor tus espacios"
           />
-        </label>
+        </div>
+
         <CurrencyField
           value={currency}
           onChange={setCurrency}
           label="Moneda habitual"
           hint="Se usará al crear espacios. Puedes cambiarla por espacio o por gasto."
         />
-        <p className="hint">
+
+        <p className="text-sm text-gray-500">
           Los espacios personales solo los ves tú en este dispositivo o cuenta.
         </p>
-        <div className="modal-actions">
-          {!required && onClose ? (
-            <button type="button" className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </button>
-          ) : null}
-          <button type="submit" className="btn btn-primary">
-            Guardar
+
+        {!required && onClose ? (
+          <button
+            type="button"
+            className="w-full rounded-xl border border-gray-200 py-3 text-base font-semibold text-gray-700 hover:bg-gray-50"
+            onClick={onClose}
+          >
+            Cancelar
           </button>
-        </div>
+        ) : null}
+
+        <button type="submit" className={ONBOARDING_SAVE_CLASS}>
+          Guardar
+        </button>
       </form>
     </Modal>
   )

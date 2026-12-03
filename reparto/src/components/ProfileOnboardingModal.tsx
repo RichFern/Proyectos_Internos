@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { BrandLogo } from './BrandLogo'
-import { CurrencyField } from './CurrencyField'
+import { CurrencyField, ONBOARDING_FIELD_CLASS, ONBOARDING_SAVE_CLASS } from './CurrencyField'
 import { resolveDefaultCurrency } from '../lib/userPreferences'
 import { cloudErrorMessage } from '../lib/cloudErrors'
 
@@ -68,68 +68,94 @@ export function ProfileOnboardingModal({
   }
 
   return (
-    <div className="lock-screen">
-      <div className="lock-card panel onboarding-card">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8">
+      <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-lg sm:p-8">
         <BrandLogo size="lg" showWordmark onHomeClick={onHomeClick} />
-        <h1>{joining ? 'Únete al hogar' : 'Crea tu cuenta'}</h1>
-        <p className="brand-sub">
+        <h1 className="mt-4 text-xl font-bold text-gray-900">
+          {joining ? 'Únete al hogar' : 'Crea tu cuenta'}
+        </h1>
+        <p className="mt-2 text-sm text-gray-500">
           {joining
             ? `Te estás uniendo a “${joiningHouseholdName}”. Completa tus datos para continuar.`
             : 'Este perfil te identifica dentro de tu familia. Puedes modificarlo más adelante.'}
         </p>
-        {loadError ? <p className="form-error">{loadError}</p> : null}
-        {inviteLoading ? <p className="hint">Cargando invitación…</p> : null}
-        <form className="form-grid" onSubmit={submit} noValidate>
-          <div className="form-row">
-            <label className="field">
-              Nombre
+        {loadError ? (
+          <p className="mt-3 text-sm font-medium text-rose">{loadError}</p>
+        ) : null}
+        {inviteLoading ? <p className="mt-2 text-sm text-gray-500">Cargando invitación…</p> : null}
+
+        <form className="mt-4 flex flex-col gap-5" onSubmit={submit} noValidate>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-gray-800" htmlFor="profile-first">
+                Nombre
+              </label>
               <input
+                id="profile-first"
+                className={ONBOARDING_FIELD_CLASS}
                 value={firstName}
                 onChange={(event) => setFirstName(event.target.value)}
                 required
               />
-            </label>
-            <label className="field">
-              Apellido
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-gray-800" htmlFor="profile-last">
+                Apellido
+              </label>
               <input
+                id="profile-last"
+                className={ONBOARDING_FIELD_CLASS}
                 value={lastName}
                 onChange={(event) => setLastName(event.target.value)}
                 required
               />
-            </label>
+            </div>
           </div>
-          <label className="field">
-            Teléfono
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-gray-800" htmlFor="profile-phone">
+              Teléfono
+            </label>
             <input
+              id="profile-phone"
               type="tel"
+              className={ONBOARDING_FIELD_CLASS}
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               placeholder="+56 9 1234 5678"
               required={!joining}
             />
-          </label>
+          </div>
+
           {!joining ? (
-            <label className="field">
-              Nombre del hogar
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-gray-800" htmlFor="profile-household">
+                Nombre del hogar
+              </label>
               <input
+                id="profile-household"
+                className={ONBOARDING_FIELD_CLASS}
                 value={householdName}
                 onChange={(event) => setHouseholdName(event.target.value)}
                 placeholder="Mi hogar"
                 required
               />
-            </label>
+            </div>
           ) : null}
+
           <CurrencyField
             value={currency}
             onChange={setCurrency}
             label="Moneda habitual"
             hint="Se usará al crear espacios. Puedes cambiarla por espacio o por gasto."
           />
-          <p className="hint">Cuenta Google: {email}</p>
-          {error ? <p className="form-error">{error}</p> : null}
+
+          <p className="text-sm text-gray-500">Cuenta Google: {email}</p>
+          {error ? <p className="text-sm font-medium text-rose">{error}</p> : null}
+
           <button
-            className="btn btn-primary"
             type="submit"
+            className={ONBOARDING_SAVE_CLASS}
             disabled={busy || inviteLoading || Boolean(loadError)}
           >
             {busy ? 'Creando…' : 'Entrar a A la PaR'}
@@ -139,4 +165,3 @@ export function ProfileOnboardingModal({
     </div>
   )
 }
-
